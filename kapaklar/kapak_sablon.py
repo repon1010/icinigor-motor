@@ -8,6 +8,8 @@ from aengine import (mix, ease, clamp, A, BG, NAVY2, NAVY3, TEAL, TEAL_D, TEAL_L
                      ORANGE, ORANGE_D, ORANGE_L, RED, RED_D, RED_L, WHITE, YEL, GREEN, FONT, F10, F12, F14, F16, F20, F24, W, H, BT, XX, YY)
 import ascenes as AS
 import kparts as KP
+sys.path.insert(2, '/home/claude/lastik')
+import lscenes as LS
 
 FB = ImageFont.truetype(FONT, 40); FQ = ImageFont.truetype(FONT, 17); FS = ImageFont.truetype(FONT, 13)
 CX, CY = 360, 540   # konu merkezi (sanat koordinatı)
@@ -127,6 +129,9 @@ def subject(im, key):
     elif key == 'grizzly': paste_sprite(im, 'griz_front.png', CX, CY + 10, 600)
     elif key == 'togg': paste_sprite(im, 'togg_front.png', CX, CY + 10, 600)
     elif key == 'kombi': KP.kombi(im, CX, CY - 40, .78, 1.0, xray=1., flame=1, pump=True)
+    elif key == 'lastik':
+        LS.tire(im, CX - 20, CY + 30, 250, 0, squash=.9)
+        dd = ImageDraw.Draw(im); LS.pgauge(dd, 590, 330, 85, 1.8); LS.tpms(dd, 150, 330, 48, (255, 176, 40))
     elif key == 'aku':
         AS.battery(im, CX - 30, CY + 20, .95, 1.0, charge=.4)
         AS.thermo(ImageDraw.Draw(im), 640, 360, 300, -12)
@@ -164,6 +169,7 @@ COVERS = [
     (6, 'kombi', 'KOMBİ', 'BASINÇ NEDEN DÜŞER?', 'EV'),
     (7, 'togg', 'TOGG T10X', 'KIŞIN MENZİL NEDEN DÜŞER?'),
     (8, 'aku', 'AKÜ', 'SOĞUKTA NEDEN BİTER?'),
+    (9, 'lastik', 'LASTİK BASINCI', 'SOĞUKTA NEDEN DÜŞER?'),
 ]
 
 if __name__ == '__main__':
