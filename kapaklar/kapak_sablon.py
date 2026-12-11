@@ -10,6 +10,8 @@ import ascenes as AS
 import kparts as KP
 sys.path.insert(2, '/home/claude/lastik')
 import lscenes as LS
+sys.path.insert(3, '/home/claude/kislastik')
+import wscenes as WS
 
 FB = ImageFont.truetype(FONT, 40); FQ = ImageFont.truetype(FONT, 17); FS = ImageFont.truetype(FONT, 13)
 CX, CY = 360, 540   # konu merkezi (sanat koordinatı)
@@ -132,6 +134,11 @@ def subject(im, key):
     elif key == 'lastik':
         LS.tire(im, CX - 20, CY + 30, 250, 0, squash=.9)
         dd = ImageDraw.Draw(im); LS.pgauge(dd, 590, 330, 85, 1.8); LS.tpms(dd, 150, 330, 48, (255, 176, 40))
+    elif key == 'kislastik':
+        dd = ImageDraw.Draw(im); dd.rectangle([60, 760, 660, 800], fill=WS.SNOWC)
+        LS.tire(im, CX, CY + 20, 240, 0, squash=.1)
+        dd = ImageDraw.Draw(im); WS.mountain(dd, 600, 330, 70, (190, 230, 250))
+        WS.snow(dd, 1.3, .7)
     elif key == 'aku':
         AS.battery(im, CX - 30, CY + 20, .95, 1.0, charge=.4)
         AS.thermo(ImageDraw.Draw(im), 640, 360, 300, -12)
@@ -170,6 +177,7 @@ COVERS = [
     (7, 'togg', 'TOGG T10X', 'KIŞIN MENZİL NEDEN DÜŞER?'),
     (8, 'aku', 'AKÜ', 'SOĞUKTA NEDEN BİTER?'),
     (9, 'lastik', 'LASTİK BASINCI', 'SOĞUKTA NEDEN DÜŞER?'),
+    (10, 'kislastik', 'KIŞ LASTİĞİ', 'KARDA NASIL TUTAR?'),
 ]
 
 if __name__ == '__main__':
