@@ -12,6 +12,8 @@ sys.path.insert(2, '/home/claude/lastik')
 import lscenes as LS
 sys.path.insert(3, '/home/claude/kislastik')
 import wscenes as WS
+sys.path.insert(4, '/home/claude/antifriz')
+import fscenes as FZ
 
 FB = ImageFont.truetype(FONT, 40); FQ = ImageFont.truetype(FONT, 17); FS = ImageFont.truetype(FONT, 13)
 CX, CY = 360, 540   # konu merkezi (sanat koordinatı)
@@ -139,6 +141,12 @@ def subject(im, key):
         LS.tire(im, CX, CY + 20, 240, 0, squash=.1)
         dd = ImageDraw.Draw(im); WS.mountain(dd, 600, 330, 70, (190, 230, 250))
         WS.snow(dd, 1.3, .7)
+    elif key == 'antifriz':
+        im2, _ = FZ.block(im, CX - 20, CY + 60, .66, ice=0, crack=0, fluid=FZ.COOL, t=.3)
+        im.paste(im2)
+        dd = ImageDraw.Draw(im); LS.thermo(dd, 615, 330, 180, -20)
+        for k in range(6):
+            an = k * math.pi / 3; dd.line([(140, 330), (140 + math.cos(an) * 46, 330 + math.sin(an) * 46)], fill=(190, 230, 250), width=7)
     elif key == 'aku':
         AS.battery(im, CX - 30, CY + 20, .95, 1.0, charge=.4)
         AS.thermo(ImageDraw.Draw(im), 640, 360, 300, -12)
@@ -178,6 +186,7 @@ COVERS = [
     (8, 'aku', 'AKÜ', 'SOĞUKTA NEDEN BİTER?'),
     (9, 'lastik', 'LASTİK BASINCI', 'SOĞUKTA NEDEN DÜŞER?'),
     (10, 'kislastik', 'KIŞ LASTİĞİ', 'KARDA NASIL TUTAR?'),
+    (11, 'antifriz', 'ANTİFRİZ', 'MOTORU NASIL KORUR?'),
 ]
 
 if __name__ == '__main__':
