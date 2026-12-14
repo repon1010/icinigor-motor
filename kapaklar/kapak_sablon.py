@@ -16,6 +16,8 @@ sys.path.insert(4, '/home/claude/antifriz')
 import fscenes as FZ
 sys.path.insert(5, '/home/claude/bugu')
 import bscenes as BZ
+sys.path.insert(6, '/home/claude/dpf')
+import dscenes as DZ
 
 FB = ImageFont.truetype(FONT, 40); FQ = ImageFont.truetype(FONT, 17); FS = ImageFont.truetype(FONT, 13)
 CX, CY = 360, 540   # konu merkezi (sanat koordinatı)
@@ -158,6 +160,11 @@ def subject(im, key):
         dd = ImageDraw.Draw(im); dd.polygon([(140 + 80, 300), (140 + 360, 300), (580, 727), (140, 727)], outline=STEEL_L)
         dd.line([(213, 300), (507, 300), (580, 727), (140, 727), (213, 300)], fill=STEEL_L, width=6)
         BZ.panel_icons(dd, 360, 790, .55, False, True, True)
+    elif key == 'dpf':
+        a2 = np.array(im); E.radial_glow(a2, CX, CY + 40, 300, mix(BG, (120, 50, 10), .6), .7); im.paste(Image.fromarray(a2))
+        dd = ImageDraw.Draw(im)
+        DZ.canister(dd, 160, 420, 540, 720, 1., 400, 1.3)
+        LS.thermo(dd, 610, 300, 200, 30)
     elif key == 'aku':
         AS.battery(im, CX - 30, CY + 20, .95, 1.0, charge=.4)
         AS.thermo(ImageDraw.Draw(im), 640, 360, 300, -12)
@@ -198,7 +205,7 @@ COVERS = [
     (9, 'lastik', 'LASTİK BASINCI', 'SOĞUKTA NEDEN DÜŞER?'),
     (10, 'kislastik', 'KIŞ LASTİĞİ', 'KARDA NASIL TUTAR?'),
     (11, 'antifriz', 'ANTİFRİZ', 'MOTORU NASIL KORUR?'),
-    (12, 'bugu', 'CAM BUĞUSU', 'EN HIZLI NASIL GİDER?'),
+    (12, 'dpf', 'DPF', 'NEDEN TIKANIR?'),
 ]
 
 if __name__ == '__main__':
