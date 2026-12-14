@@ -14,6 +14,8 @@ sys.path.insert(3, '/home/claude/kislastik')
 import wscenes as WS
 sys.path.insert(4, '/home/claude/antifriz')
 import fscenes as FZ
+sys.path.insert(5, '/home/claude/bugu')
+import bscenes as BZ
 
 FB = ImageFont.truetype(FONT, 40); FQ = ImageFont.truetype(FONT, 17); FS = ImageFont.truetype(FONT, 13)
 CX, CY = 360, 540   # konu merkezi (sanat koordinatı)
@@ -147,6 +149,15 @@ def subject(im, key):
         dd = ImageDraw.Draw(im); LS.thermo(dd, 615, 330, 180, -20)
         for k in range(6):
             an = k * math.pi / 3; dd.line([(140, 330), (140 + math.cos(an) * 46, 330 + math.sin(an) * 46)], fill=(190, 230, 250), width=7)
+    elif key == 'bugu':
+        tmp = Image.fromarray(E.bg(1.0, (0, 0)).copy()); td = ImageDraw.Draw(tmp); BZ.outside(td, .5)
+        ta = np.array(tmp); BZ.fog(ta, 1.0, clear=.45)
+        crop = Image.fromarray(ta).crop((30, 190, 690, 830)).resize((440, 427), Image.NEAREST)
+        mk = Image.fromarray((BZ.WS_MASK[190:830, 30:690] * 255).astype(np.uint8)).resize((440, 427), Image.NEAREST)
+        im.paste(crop, (140, 300), mk)
+        dd = ImageDraw.Draw(im); dd.polygon([(140 + 80, 300), (140 + 360, 300), (580, 727), (140, 727)], outline=STEEL_L)
+        dd.line([(213, 300), (507, 300), (580, 727), (140, 727), (213, 300)], fill=STEEL_L, width=6)
+        BZ.panel_icons(dd, 360, 790, .55, False, True, True)
     elif key == 'aku':
         AS.battery(im, CX - 30, CY + 20, .95, 1.0, charge=.4)
         AS.thermo(ImageDraw.Draw(im), 640, 360, 300, -12)
@@ -187,6 +198,7 @@ COVERS = [
     (9, 'lastik', 'LASTİK BASINCI', 'SOĞUKTA NEDEN DÜŞER?'),
     (10, 'kislastik', 'KIŞ LASTİĞİ', 'KARDA NASIL TUTAR?'),
     (11, 'antifriz', 'ANTİFRİZ', 'MOTORU NASIL KORUR?'),
+    (12, 'bugu', 'CAM BUĞUSU', 'EN HIZLI NASIL GİDER?'),
 ]
 
 if __name__ == '__main__':
