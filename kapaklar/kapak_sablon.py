@@ -165,6 +165,8 @@ def subject(im, key):
         dd = ImageDraw.Draw(im)
         DZ.canister(dd, 160, 420, 540, 720, 1., 400, 1.3)
         LS.thermo(dd, 610, 300, 200, 30)
+    elif key == 'p407':
+        paste_sprite(im, '/home/claude/p407/spr/front.png', CX, CY + 20, 600)
     elif key == 'aku':
         AS.battery(im, CX - 30, CY + 20, .95, 1.0, charge=.4)
         AS.thermo(ImageDraw.Draw(im), 640, 360, 300, -12)
