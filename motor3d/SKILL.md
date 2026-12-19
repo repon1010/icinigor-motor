@@ -9,6 +9,16 @@ Batu bu formatı "harika olmuş" diye onayladı ve kalıcı yaptı: "Bu formatı
 
 Kaynak her zaman GitHub: `repon1010/icinigor-motor`, klasör `motor3d/`. Bu becerinin `motor/` ve `konular/` klasörleri o klasörün kopyası. Repo daha yeniyse repodakini kullan.
 
+## DETAY ÇITASI (Batu, 19 Aralık 2026 10:40) — en önemli kural
+İlk matkap "güzel ama fazla düz" bulundu: "Bataryadan tek kablo çıkıyor… soketi, üstündeki yazılar, tetik, girintiler çıkıntılar, plastiğin şekilleri… 1 dakikada üretiyorsan 2 dakikada üret ki detaylı olsun." Her nesne en az şu seviyede modellenir:
+- **Gövde:** Düz silindir ya da kutu yok. Torna profili (`LatheGeometry`) ile bel, kubbe ve burun; eğrili sap profili (`Shape.splineThru` + `ExtrudeGeometry` + bevel); kauçuk kaplama bölgeleri ve kaymaz çizgiler; havalandırma yarıkları; vidalar (`screw`); renkli şerit ve aksanlar; küçük düğme ve sürgüler; çalışma ışığı gibi LED'ler.
+- **Bağlantılar gerçekçi:** Güç nereden nereye gidiyor, tek tek göster: soket + raylar + dişi kontak klipsleri ↔ batarya dili + bıçak kontaklar; kablo demeti (kırmızı/siyah, çift); ara elektronik (devre kartı: çip, kondansatör, MOSFET + soğutucu, yol çizgileri, LED).
+- **Yazılar ve işaretler:** `textTexture` + `decal` ile parçaların üstüne yaz (18V, Li-ION 4.0Ah, ayar halkası rakamları, ok işaretleri). Marka adı yok.
+- **İç yapı:** Kabuk saydamlaşınca içi görünsün (hücreler + nikel şerit, armatür + kolektör dilimleri + fırça yuvası + yaylar, dişli kutusu kapağı, bilyeli kavrama).
+- **Göstergeler:** Anlatılan bir büyüklük varsa `drawMeter` ile ekranda değer + çubuk (GÜÇ %, MOTOR/UÇ devri, TORK AYARI).
+- **Hareket anlatıma bağlı:** "Raylara kayarak oturur" deniyorsa batarya raylarda kayar ve tık sesiyle oturur. "Ne kadar basarsan" deniyorsa tetik değişken basılır, akım parçacıkları ve motor hızı buna uyar. "Kavramayı kaydırır" deniyorsa uç durur, çember dişli döner, bilyeler zıplar ve tık tık sesi gelir.
+- Süre bütçesi: detaylı model + önizleme turları için ilk sürümün yaklaşık iki katı zaman ayır. Hızlı ama düz video teslim etme.
+
 ## Format (Batu'nun gönderdiği referans Reel'den)
 - Gerçek 3D render, 1080x1920, 30 fps. Yumuşak kenarlar, metalde yansıma. "Daha net" istendi: piksel motorundaki 720x1280 çözünürlüğe dönme.
 - Koyu yeşil-siyah zemin (#0b1311), uzakta sönük yıldız noktaları, kenarlarda vinyet, dört köşede ince beyaz köşe çerçeveleri.
@@ -72,6 +82,7 @@ Chrome yolu `/usr/bin/google-chrome`, WebGL2 SwiftShader ile çalışır. Hız: 
 
 ## Seslendirmeli (oto video)
 - Seslendirme metni ve ElevenLabs adımları `icinigor-oto-video` becerisinde (tek v3 kaydı, Arman Kurt, "Euro Enkap" gibi okunuşlar).
+- ElevenLabs `creative_get_flow_run_status` artık `words` (kelime başı/sonu) döndürüyor (19 Aralık'ta geldi). Varsa `T` değerlerini doğrudan kelime zamanlarından yaz; yoksa boşluk analizine dön.
 - 3D'de zaman haritası (warp) GEREKMEZ. Sahne tamamen `T`'ye bağlı. Ses boşluk analiziyle cümle başlarını bul, `T`'nin her değerini o cümlenin başladığı ana yaz. `T.end` = ses süresi + 0,5 sn. Etiket t0'larını ilgili kelimeye denk getir.
 - Uzun videoda (60-70 sn) her bölüme 6-10 sn düşer. Bölüm içinde kamera yavaşça yaklaşsın, parça hareketi sürsün; hiçbir an donuk kalmasın.
 - Oto video sahne sırası:
@@ -97,8 +108,10 @@ Her 3D videodan sonra:
 - `angleFrom` (hız eğrisinden açı)
 - `makeCam` (T'ye bağlı kamera; 'L' ile nesne yerel bakış yönü)
 - `makeChips` (talaş/parçacık saçılması)
-- `drawLabel` (etiket), `overlay` (vinyet, köşe çerçevesi, rozet, yavaş çekim, alt yazı, başlık, @hesap)
+- `drawLabel` (etiket), `overlay` (vinyet, köşe çerçevesi, rozet, yavaş çekim, alt yazı, başlık, @hesap; `O.extra(ctx,t)` ile ek çizim)
+- `drawMeter` (sayısal gösterge kutusu), `textTexture` + `decal` (parça üstü yazı), `spring` (helezon yay), `screw` (yıldız başlı vida)
 - `frame` (tek kare)
+- `konu_matkap2.js` (detaylı örnek, ÖNCE BUNA BAK): torna profilli gövde, eğrili sap + kauçuk, havalandırma, vida, soket + raylar + kontaklar, batarya (dil, bıçaklar, gösterge, yazı, saydam kabuk + 10 hücre), tetik profili, kontrol kartı, yön düğmesi, motor arka kapağı (fırça yuvası + yay), kolektör dilimleri, dişli kutusu kapağı, bilyeli kavrama, rakamlı tork halkası, kayma anında çember dişli dönüşü (aR = (aC·(Zs+Zr) − aS·Zs)/Zr).
 - Konu dosyasında örnek: kablo + akım parçacıkları (CatmullRom tüp + kayan küreler), planet dişli (güneş/planet/çember, taşıyıcı), DC motor (armatür, bobin, mıknatıs, fırça), mandren çeneleri.
 
 ## Öğrenilenler
@@ -108,6 +121,13 @@ Her 3D videodan sonra:
   - Başlık nesnenin üstüne bindi. `camera.setViewOffset` ile sonda görüntüyü 170 piksel aşağı kaydırdım.
   - Henüz harf yazılmamış etiket boş kutu çiziyordu; artık kutu ilk harfle çiziliyor.
   - Etiketin alt sınırı H-260; bunun altı kesiliyordu.
+
+- **Detaylı matkap, seslendirmeli (19 Aralık 2026):**
+  - İlk sürüm "düz" bulundu; DETAY ÇITASI bölümü bu geri bildirimle yazıldı.
+  - Batarya patlamada 0,9 aşağı + 0,6 öne gidiyor; kamera hedefi bataryanın patlamış konumuna (y≈-3,3) konmazsa batarya kadrajın altında kalıyor.
+  - Tork halkası patlamada +0,6 öne kayıyor; kamera hedefi patlamış konuma göre seçilmeli (x≈1,15).
+  - 43 sn seslendirmeli video: yaklaşık 1300 kare, render 6-8 dk. Arka planda çalıştır, bitmesini bekle.
+  - Değişken tetik, motor hızını ve akım parçacıklarının sayısını/hızını aynı `press(t)` fonksiyonundan alıyor; tek fonksiyon her şeyi senkron tutuyor.
 
 ## Yapma
 - Gerçek marka logosu, yazısı ya da tanınır ürün tasarımı kopyalama; jenerik model yap.

@@ -75,6 +75,26 @@ export function fadeable(group) {                                               
 }
 export function setOpacity(group, a) { group.traverse(o => { if (o.isMesh) o.material.opacity = a; }); group.visible = a > .01; }
 export function tube(pts, r) { return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, r, 8, false); }
+// yazı dokusu: satırlar [[metin, px, renk, x, y], ...]
+export function textTexture(w, h, bg, lines) {
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const c = cv.getContext('2d');
+  if (bg) { c.fillStyle = bg; c.fillRect(0, 0, w, h); }
+  for (const [s, px, col, x, y, al] of lines) { c.font = `bold ${px}px ${FONT}`; c.fillStyle = col; c.textAlign = al || 'left'; c.fillText(s, x, y); }
+  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; return tx;
+}
+export function decal(w, h, tex, opts = {}) {             // yüzeye yapışan yazı/şekil düzlemi
+  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial(Object.assign({ map: tex, transparent: true, roughness: .6, polygonOffset: true, polygonOffsetFactor: -2 }, opts)));
+}
+export function spring(r, len, turns, wire, mat) {       // x ekseninde helezon yay
+  const pts = []; for (let i = 0; i <= turns * 16; i++) { const a = i / 16 * Math.PI * 2; pts.push(new THREE.Vector3(-len / 2 + len * i / (turns * 16), Math.cos(a) * r, Math.sin(a) * r)); }
+  return new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), turns * 24, wire, 6, false), mat);
+}
+export function screw(r = .035, mat) {                    // yüzeyde yıldız başlı vida (z ekseni dışa bakar)
+  const g = new THREE.Group(); const h = new THREE.Mesh(new THREE.CylinderGeometry(r, r, .02, 16), mat || M(0x1b1e23, { metalness: .6, roughness: .4 }));
+  h.rotation.x = Math.PI / 2; g.add(h);
+  for (const a of [0, Math.PI / 2]) { const s = new THREE.Mesh(new THREE.BoxGeometry(r * 1.3, r * .25, .012), M(0x050607)); s.rotation.z = a; s.position.z = .011; g.add(s); }
+  return g;
+}
 export function woodTexture() {
   const cv = document.createElement('canvas'); cv.width = 256; cv.height = 256; const c = cv.getContext('2d');
   c.fillStyle = '#b98852'; c.fillRect(0, 0, 256, 256);
@@ -210,7 +230,18 @@ export function overlay(t, O) {
     ctx.fillStyle = BADGE; ctx.fillText(O.title[1], W / 2 - w2 / 2, 314);
     ctx.globalAlpha = 1;
   }
+  if (O.extra) O.extra(ctx, t);
   ctx.font = `bold 24px ${FONT}`; ctx.fillStyle = 'rgba(232,242,238,.45)'; ctx.fillText('@icinigor8bit', W - 270, H - 150);
+}
+// ---------- sayısal gösterge (O.extra içinden): etiket + çubuk + değer
+export function drawMeter(c, x, y, label, v, max, unit = '', col = BADGE, alpha = 1) {
+  c.globalAlpha = alpha; c.font = `bold 28px ${FONT}`;
+  c.fillStyle = 'rgba(8,16,14,.9)'; c.fillRect(x, y, 330, 92); c.strokeStyle = INK; c.lineWidth = 3; c.strokeRect(x, y, 330, 92);
+  c.fillStyle = INK; c.fillText(label, x + 14, y + 34);
+  const val = `${Math.round(v)}${unit}`; const w = c.measureText(val).width; c.fillStyle = col; c.fillText(val, x + 316 - w, y + 34);
+  c.fillStyle = 'rgba(232,242,238,.15)'; c.fillRect(x + 14, y + 54, 302, 18);
+  c.fillStyle = col; c.fillRect(x + 14, y + 54, 302 * Math.max(0, Math.min(1, v / max)), 18);
+  c.globalAlpha = 1;
 }
 // ---------- kare: güncelle -> kamera -> render -> etiket -> kaplama
 export function frame(t, update, camAt, LAB, O, offY = 0) {
