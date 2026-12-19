@@ -110,6 +110,9 @@ Her 3D videodan sonra:
 - `makeChips` (talaş/parçacık saçılması)
 - `drawLabel` (etiket), `overlay` (vinyet, köşe çerçevesi, rozet, yavaş çekim, alt yazı, başlık, @hesap; `O.extra(ctx,t)` ile ek çizim)
 - `drawMeter` (sayısal gösterge kutusu), `textTexture` + `decal` (parça üstü yazı), `spring` (helezon yay), `screw` (yıldız başlı vida)
+- `rod(r, mat).set(a, b)` (iki nokta arası kol: servo, hatve çubuğu, biyel), `arcArrow` (tork/dönüş yay oku), `arrow` (itme oku), `makeFlow` (hava/sıvı akış parçacıkları)
+- `motor/sprite.js`: kapak için nesneyi şeffaf arka planla render eder (siyah/beyaz zemin farkı). Kapak İçini Gör standart şablonunda kalır (kapak.py: arka plan, çizgiler, halka, turuncu bant); ortaya bu sprite `paste_sprite` ile konur (Batu, 19 Aralık: "formatı koru, sadece ortada matkap olsun").
+- `konu_heli.js`: döner kanatlı örnek (rotor bulanıklık diski, kolektif/siklik salınım plakası, servo + hatve çubukları, açılı + planet dişli, türbin diskleri, kuyruk rotoru, tork okları, iniş pisti, hava akışı).
 - `frame` (tek kare)
 - `konu_matkap2.js` (detaylı örnek, ÖNCE BUNA BAK): torna profilli gövde, eğrili sap + kauçuk, havalandırma, vida, soket + raylar + kontaklar, batarya (dil, bıçaklar, gösterge, yazı, saydam kabuk + 10 hücre), tetik profili, kontrol kartı, yön düğmesi, motor arka kapağı (fırça yuvası + yay), kolektör dilimleri, dişli kutusu kapağı, bilyeli kavrama, rakamlı tork halkası, kayma anında çember dişli dönüşü (aR = (aC·(Zs+Zr) − aS·Zs)/Zr).
 - Konu dosyasında örnek: kablo + akım parçacıkları (CatmullRom tüp + kayan küreler), planet dişli (güneş/planet/çember, taşıyıcı), DC motor (armatür, bobin, mıknatıs, fırça), mandren çeneleri.
@@ -128,6 +131,14 @@ Her 3D videodan sonra:
   - Tork halkası patlamada +0,6 öne kayıyor; kamera hedefi patlamış konuma göre seçilmeli (x≈1,15).
   - 43 sn seslendirmeli video: yaklaşık 1300 kare, render 6-8 dk. Arka planda çalıştır, bitmesini bekle.
   - Değişken tetik, motor hızını ve akım parçacıklarının sayısını/hızını aynı `press(t)` fonksiyonundan alıyor; tek fonksiyon her şeyi senkron tutuyor.
+
+- **Helikopter rotoru (19 Aralık 2026, seslendirmesiz örnek):**
+  - `part()` mesh'i bir gruba sarar: malzemeye `P.x.children[0].material` ile eriş (`P.x.material` undefined hatası verdi).
+  - Dönen kanatlar yakın planı kapatıyordu. Kamerayı rotor düzleminin biraz altına alınca (yön y≈0,06) kanatlar ince çizgi gibi kaldı, plaka göründü.
+  - Hızlı dönen pervane 30 fps'de takılıyor gibi görünür. Yarı saydam bulanıklık diski + yavaş çekimde gerçek kanatlar kullan.
+  - 21 sn video ≈ 630 kare, render ≈ 3 dk.
+- **Kapak:** 3D video da olsa kapak standart şablonda kalır; ortaya `sprite.js` ile şeffaf 3D render konur.
+- **Yazım:** Matkap Reel açıklamasında "Tetiğe" yerine "Teteğe" yazıldı ve API'yle düzeltilemedi. Paylaşmadan önce açıklamayı kelime kelime oku.
 
 ## Yapma
 - Gerçek marka logosu, yazısı ya da tanınır ürün tasarımı kopyalama; jenerik model yap.

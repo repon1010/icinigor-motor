@@ -5,7 +5,7 @@ const p = require('puppeteer-core'); const fs = require('fs');
   const [konu, t, rz, tx, ty, dist, outp] = process.argv.slice(2);
   const b = await p.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const pg = await b.newPage(); await pg.setViewport({ width: 1080, height: 1920 });
-  await pg.goto(`http://localhost:8767/scene3d.html?konu=${konu}`); await pg.waitForFunction('window.READY === true', { timeout: 90000 });
+  await pg.goto(`http://localhost:8765/scene3d.html?konu=${konu}`); await pg.waitForFunction('window.READY === true', { timeout: 90000 });
   const shots = await pg.evaluate(async (t, rz, tx, ty, dist) => {
     const E = await import('/engine3d.js');
     renderAt(t);

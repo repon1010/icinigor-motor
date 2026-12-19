@@ -95,6 +95,30 @@ export function screw(r = .035, mat) {                    // yüzeyde yıldız b
   for (const a of [0, Math.PI / 2]) { const s = new THREE.Mesh(new THREE.BoxGeometry(r * 1.3, r * .25, .012), M(0x050607)); s.rotation.z = a; s.position.z = .011; g.add(s); }
   return g;
 }
+// iki nokta arasında çubuk (bağlantı kolu, piston kolu, hatve çubuğu): r.set(a, b)
+export function rod(r, mat, segs = 10) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 1, segs), mat);
+  m.set = (a, b) => { const d = b.clone().sub(a), L = d.length(); m.position.copy(a).add(b).multiplyScalar(.5); m.scale.set(1, Math.max(L, 1e-4), 1); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); };
+  return m;
+}
+// yay ok (tork, dönüş yönü): xz düzleminde r yarıçaplı, arc radyan
+export function arcArrow(r, arc, th, mat) {
+  const g = new THREE.Group();
+  const t = new THREE.Mesh(new THREE.TorusGeometry(r, th, 8, 64, arc), mat); t.rotation.x = Math.PI / 2; g.add(t);
+  const c = new THREE.Mesh(new THREE.ConeGeometry(th * 2.6, th * 6, 16), mat);
+  c.position.set(Math.cos(arc) * r, 0, -Math.sin(arc) * r); c.rotation.set(0, arc, Math.PI / 2 * 0); c.rotateX(Math.PI / 2); c.rotateZ(Math.PI); g.add(c);
+  return g;
+}
+// düz ok: +y yönünde, uzunluk L
+export function arrow(L, th, mat) {
+  const g = new THREE.Group(); const s = new THREE.Mesh(new THREE.CylinderGeometry(th, th, L, 12), mat); s.position.y = L / 2; g.add(s);
+  const c = new THREE.Mesh(new THREE.ConeGeometry(th * 2.6, th * 6, 16), mat); c.position.y = L + th * 3; g.add(c); return g;
+}
+// akış parçacıkları (hava, sıvı, gaz): fn(i, u) -> Vector3, u 0..1 ilerleme; update(t, speed, visibleCount)
+export function makeFlow(n, mat, size, parent = rig) {
+  const L = []; for (let i = 0; i < n; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(size[0], size[1], size[2]), mat); parent.add(m); L.push(m); }
+  return (t, fn, speed, count = n) => L.forEach((m, i) => { m.visible = i < count; if (m.visible) { const u = ((t * speed + i * .6180339) % 1 + 1) % 1; m.position.copy(fn(i, u)); } });
+}
 export function woodTexture() {
   const cv = document.createElement('canvas'); cv.width = 256; cv.height = 256; const c = cv.getContext('2d');
   c.fillStyle = '#b98852'; c.fillRect(0, 0, 256, 256);
