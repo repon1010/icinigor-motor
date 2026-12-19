@@ -1,0 +1,115 @@
+---
+name: icinigor-3d-video
+description: İçini Gör için 3D "parçalara ayrılan nesne" formatında (three.js, 1080x1920) "X nasıl çalışır" videosu üret. Batu 3D video, bu format, "matkap gibi" ya da oto video istediğinde kullan.
+---
+
+# İçini Gör 3D video formatı (Batu, 19 Aralık 2026)
+
+Batu bu formatı "harika olmuş" diye onayladı ve kalıcı yaptı: "Bu formatı kaydet, asla unutma, her videoda daha da geliştir." 19 Aralık 2026'dan itibaren İçini Gör videolarının varsayılan görsel formatı bu. `oto video` komutu da görseli bu becerinin kurallarıyla üretir. Eski piksel motoru (`icinigor-video-studio`) yalnızca Batu özellikle isterse kullanılır.
+
+Kaynak her zaman GitHub: `repon1010/icinigor-motor`, klasör `motor3d/`. Bu becerinin `motor/` ve `konular/` klasörleri o klasörün kopyası. Repo daha yeniyse repodakini kullan.
+
+## Format (Batu'nun gönderdiği referans Reel'den)
+- Gerçek 3D render, 1080x1920, 30 fps. Yumuşak kenarlar, metalde yansıma. "Daha net" istendi: piksel motorundaki 720x1280 çözünürlüğe dönme.
+- Koyu yeşil-siyah zemin (#0b1311), uzakta sönük yıldız noktaları, kenarlarda vinyet, dört köşede ince beyaz köşe çerçeveleri.
+- Sol üstte yeşil rozet, daktilo efektiyle yazılır: `ÇOK HIZLI. ZAMANI YAVAŞLATIYORUZ...`
+- Açılış: nesne tam hızda çalışırken görünür (talaş, titreşim, hız yazısı). Sonra yavaş çekime geçilir ("YAVAŞ ÇEKİM ×20" + ilerleme çubuğu).
+- Nesne parçalarına ayrılır (exploded view). Gövde yarıları açılıp saydamlaşır, parçalar eksen boyunca kayar.
+- Kamera sırayla her parçaya gider, parça kendi hareketini yapar: dişli döner, kablodan akım akar, çene sıkar.
+- Etiket: beyaz çerçeveli koyu kutu, beyaz BÜYÜK HARF Türkçe yazı (daktilo), kutudan parçaya giden yeşil (#5fe0b0) çizgi ve uçta küçük yeşil kare.
+- Sonda parçalar tık tık geri birleşir, nesne tekrar tam hızda çalışır. Üstte başlık kutusu belirir: "KONU" + yeşil "NASIL ÇALIŞIR?". Sağ altta soluk @icinigor8bit.
+- Kompozisyon çapraz: nesne `rig.rotation.z = -0.78` ile sol üstten sağ alta uzanır.
+
+## Dosyalar
+- `motor/engine3d.js`: sahne, ışık, malzemeler, geometri yardımcıları, parça/patlatma sistemi, kamera, etiket, kaplama, kare döngüsü. Konuya bağlı değil.
+- `motor/scene3d.html`: `?konu=<dosya>.js` ile konu modülünü yükler.
+- `motor/cap.js`: puppeteer + Chrome ile kare yakalar.
+  - Önizleme: `node cap.js prev konu_x.js 0 1.5 ...`
+  - Tam render: `node cap.js full konu_x.js video.mp4`
+- `motor/audio3d.py`: ses efektleri kütüphanesi. Fonksiyonlar:
+  - `click`, `pop`, `label_pop`, `thud`, `whoosh`, `zap`, `tapestop`, `riser`, `badge_typing`
+  - `motor_whine`, `grind`, `hum`, `pad_and_pulse`
+  - `finish(path, vo=...)`: seslendirme verilirse onu ekler ve fonu altında kısar.
+- `motor/package.json`: three@0.170.0, puppeteer-core@23.
+- `konular/konu_matkap.js` + `konular/konu_matkap_ses.py`: çalışan tam örnek (şarjlı matkap). Yeni konu bunun kopyasıyla başlar.
+
+## Kurulum (her oturumda)
+```bash
+cd /home/claude && git clone --depth 1 https://github.com/repon1010/icinigor-motor.git   # yoksa (add_repo access push)
+mkdir -p v3d_<konu> && cd v3d_<konu> && cp ../icinigor-motor/motor3d/motor/* . && cp ../icinigor-motor/motor3d/konular/konu_matkap*.* .
+npm i >/dev/null 2>&1
+(python3 -m http.server 8765 >/dev/null 2>&1 &)
+```
+Chrome yolu `/usr/bin/google-chrome`, WebGL2 SwiftShader ile çalışır. Hız: kare başına 0,15-0,45 sn. 16 sn video yaklaşık 2 dk, 60 sn video yaklaşık 8 dk sürer; uzun videoyu `timeout 600000` ile çalıştır. Sayfadaki "404" (favicon) uyarısı zararsız.
+
+## Yeni konu: adımlar
+1. **Mekanizmayı araştır** (web araması) ve 6-9 parçalık bir hikâye kur: güç kaynağı → kumanda → ana mekanizma → çıkış. Her parçanın bir hareketi olsun.
+2. **`konu_<x>.js` yaz.** `konu_matkap.js`'yi kopyala, dört bölümü doldur:
+   - (1) **`T` zaman çizelgesi:** slow, explode, her bölümün başı, back, fast, end.
+   - (2) **Parçalar:** Ana eksen +x (ön uç). `part(ad, mesh, V(x,y,z))` ile kaydet.
+     - Silindirik parçalar: `cyl(r_arka, r_ön, uzunluk, mat)` ve `xAxis(geo)`.
+     - Dişliler: `gearGeo(Z, modül, kalınlık, iç?, dışR)`. Merkez mesafesi = modül·(Z1+Z2)/2.
+     - Yuvarlatılmış kutu: `rbox(w,h,d,r,mat)`. Burgu ya da vida: `twisted(...)`.
+     - Gövde: iki yarım (`thetaStart` ile yarım silindir), `fadeable()` ile saydamlaşabilir yap.
+     - Malzemeler `mats` içinde: body, steel, copper, brass, orange, dark, rubber, led, spark…
+     - Marka logosu ve yazısı yok; renkler jenerik.
+   - (3) **Patlatma, dönüş, kamera, etiket:**
+     - `EXP` (parça → ayrılma vektörü) ve `ORDER` (ayrılma sırası).
+     - Dönüş: `angleFrom(w(t))`. Yavaşlama ve hızlanma bu açısal hız fonksiyonunda yapılır.
+     - Kamera: `makeCam([[t, hedef, mesafe, yön, 'L'?], ...])`. Zamanları T'ye bağla.
+     - Etiket listesi `LAB`: `[metin, ()=>P.x.localToWorld(V(..)), t0, t1, dx, dy]`.
+     - Kaplama `O`: badge, slow, fast, title, subtitle.
+   - (4) **`update(t)`:** `placeParts` + bölüme özel hareketler (kayma, saydamlaşma, akım parçacıkları, talaş).
+3. **Önizle:** 10-14 kare (t=0, 1.5, patlama, her bölümün ortası, geri toplanma, son), kontak sayfası yap, bak. Kontrol listesi:
+   - Kancada ve patlama genel planında nesnenin tamamı kadrajda. FOV 40'ta kanca için mesafe yaklaşık 13, genel plan için yaklaşık 15.
+   - Parça yakın planı 3-6 birim. Önde başka parça görüşü kapatmıyor; kapatıyorsa o parçayı kaydır ya da yön vektörünü değiştir.
+   - Etiketler kesilmiyor. Kutu y=170 ile H-260 arasında kalmalı; Instagram'ın alt arayüzü en alttaki yaklaşık 260 pikseli kapatır.
+   - t=0'da hareket var: dönme, talaş, titreşim.
+4. **Ses:** `konu_<x>_ses.py` (audio3d), sonra birleştir:
+   `ffmpeg -i video.mp4 -i audio.wav -map 0:v -map 1:a -c:v copy -af "volume=-1.5dB,alimiter=limit=0.8:level=false" -c:a aac -b:a 192k -shortest out.mp4`
+   Limiter olmadan AAC tepe değeri 0 dB'ye çıktı.
+5. **Doğrula:** ffprobe (1080x1920, süre), volumedetect (ortalama -16…-19 dB, tepe -1,5 dB'den düşük), çıktıdan 6-16 karelik kontak sayfası.
+
+## Seslendirmeli (oto video)
+- Seslendirme metni ve ElevenLabs adımları `icinigor-oto-video` becerisinde (tek v3 kaydı, Arman Kurt, "Euro Enkap" gibi okunuşlar).
+- 3D'de zaman haritası (warp) GEREKMEZ. Sahne tamamen `T`'ye bağlı. Ses boşluk analiziyle cümle başlarını bul, `T`'nin her değerini o cümlenin başladığı ana yaz. `T.end` = ses süresi + 0,5 sn. Etiket t0'larını ilgili kelimeye denk getir.
+- Uzun videoda (60-70 sn) her bölüme 6-10 sn düşer. Bölüm içinde kamera yavaşça yaklaşsın, parça hareketi sürsün; hiçbir an donuk kalmasın.
+- Oto video sahne sırası:
+  1. Kanca: tam hız, rozet, soru.
+  2. Patlama.
+  3. 2-4 sebep ya da parça bölümü.
+  4. "Ne yapmalı": `subtitle` ya da etiket dizisi.
+  5. Soru kartı: `O.subtitle` ya da ek kaplama ile A/B/C, "SIRADAKİ: …".
+  6. Geri birleşme + başlık.
+- Ses: `finish('audio.wav', vo='vo.wav')`. Seslendirme -17 dBFS, fon altında kısılır.
+
+## Sürekli gelişim (Batu'nun kuralı: her videoda daha iyi)
+Her 3D videodan sonra:
+1. **Motor:** Yeni yazdığın ve başka konuda da işe yarayacak her parçayı `engine3d.js`'ye taşı (örnek: piston-krank, yay, pompa çarkı, devre kartı, sıvı akışı, alev, buhar, kablo demeti) ve aşağıdaki kütüphane listesine ekle.
+2. **Repo:** Konu dosyalarını `motor3d/konular/` altına koy. Motoru, konuyu ve videoyu aynı commit'le `repon1010/icinigor-motor`'a push'la; commit mesajında neyin geliştiğini yaz.
+3. **Öğrenilenler:** Karşılaştığın sorunu ve çözümünü aşağıdaki "Öğrenilenler" listesine ekle. SKILL.md değişikliğini `propose_skills` (edits) ile Batu'ya kart olarak sun. Motor dosyaları değiştiyse güncel `.skill` paketini de gönder.
+4. **Görsel çıta:** Her videoda en az bir yeni görsel zenginlik ekle. Örnekler: kesit (clipping plane), akış parçacıkları, ısı rengi, cam/sıvı malzemesi, alan derinliği, hafif piksel/halftone doku seçeneği, sayısal gösterge animasyonu. Neyi eklediğini rapora yaz.
+
+## Parça ve efekt kütüphanesi (engine3d.js)
+- `cyl`, `xAxis`, `rbox`, `gearGeo` (dış/iç dişli), `twisted` (burgu), `woodTexture`, `tube`
+- `fadeable` + `setOpacity` (saydamlaşan gövde)
+- `part` / `EXP` / `ORDER` / `placeParts` / `explodeAmt` (sıralı patlama ve geri birleşme)
+- `angleFrom` (hız eğrisinden açı)
+- `makeCam` (T'ye bağlı kamera; 'L' ile nesne yerel bakış yönü)
+- `makeChips` (talaş/parçacık saçılması)
+- `drawLabel` (etiket), `overlay` (vinyet, köşe çerçevesi, rozet, yavaş çekim, alt yazı, başlık, @hesap)
+- `frame` (tek kare)
+- Konu dosyasında örnek: kablo + akım parçacıkları (CatmullRom tüp + kayan küreler), planet dişli (güneş/planet/çember, taşıyıcı), DC motor (armatür, bobin, mıknatıs, fırça), mandren çeneleri.
+
+## Öğrenilenler
+- **Matkap (19 Aralık 2026):**
+  - İlk denemede kamera çok yakındı; kancada nesnenin tamamı görünmedi. Çapraz rig, FOV 40, kanca mesafesi 13 ve genel plan 15 ile düzeldi.
+  - Planet dişlide taşıyıcı plaka ve kavrama halkası dişlileri kapattı. Taşıyıcıyı öne kaydırıp nesneye göre yan-önden ('L', yön [.62,.5,.9]) bakmak çözdü.
+  - Başlık nesnenin üstüne bindi. `camera.setViewOffset` ile sonda görüntüyü 170 piksel aşağı kaydırdım.
+  - Henüz harf yazılmamış etiket boş kutu çiziyordu; artık kutu ilk harfle çiziliyor.
+  - Etiketin alt sınırı H-260; bunun altı kesiliyordu.
+
+## Yapma
+- Gerçek marka logosu, yazısı ya da tanınır ürün tasarımı kopyalama; jenerik model yap.
+- Batu açıkça istemedikçe ya da `oto video` komutu vermedikçe Instagram'da paylaşma ve ElevenLabs kredisi harcama. Örnek/deneme videosunu SendUserFile ile gönder.
+- Videoyu izleyemediğini ve kontrolü karelerle ve ses seviyesiyle yaptığını raporda söyle.

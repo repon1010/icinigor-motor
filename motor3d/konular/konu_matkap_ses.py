@@ -1,0 +1,27 @@
+# KONU SESİ: şarjlı matkap. Kullanım: python3 konu_matkap_ses.py  ->  audio.wav
+from audio3d import *
+T = dict(slow=2.3, explode=2.7, batt=4.0, trig=5.0, motor=6.2, gear=8.6, chuck=10.9, back=12.8, fast=14.2, end=16.5)
+t = init(T['end'], T)
+w = np.where(t < T['slow'], 22., 1.)
+a = (t >= T['slow']) & (t < T['slow'] + .6); w[a] = 22 - 21 * sm((t[a] - T['slow']) / .6)
+c = (t >= T['fast'] - .5) & (t < T['fast']); w[c] = 1 + 21 * sm((t[c] - T['fast'] + .5) / .5); w[t >= T['fast']] = 22
+motor_whine(w)
+grind((1 - sm((t - (T['explode'] - .3)) / .3)) + sm((t - T['fast']) / .4))
+thud(0, .6); whoosh(0, .4, .12); badge_typing(.35)
+tapestop(T['slow'], .7, .3); whoosh(T['slow'], 1.0, .14)
+for i in range(10): click(T['explode'] + i * .07 + .3, 1800 + 120 * i, .06, .22)
+whoosh(T['explode'], .9, .2)
+for l in [T['batt'] + .2, T['batt'] + .7, T['trig'], T['motor'] + .3, T['motor'] + .9, T['motor'] + 1.4, T['gear'] + .5, T['gear'] + 1.0, T['gear'] + 1.6, T['chuck'] + .2, T['chuck'] + .6, T['chuck'] + 1.1]:
+    label_pop(l)
+thud(T['batt'] + .9, .35); click(T['batt'] + 1.3, 1500, .08, .3); zap(T['batt'] + .5, .5, .12); click(T['trig'], 1200, .07, .35)
+hum(T['batt'] + .5, T['motor'] + .4)
+whoosh(T['motor'], .6, .12); click(T['motor'] + .75, 900, .1, .25)
+whoosh(T['gear'], .6, .12); click(T['gear'] + .7, 1100, .1, .25)
+for g in np.arange(T['gear'] + .8, T['chuck'] - .3, .12): click(g, 2600, .015, .07)
+for i in range(8): click(T['chuck'] + 1.0 + i * .06, 2100, .03, .18)
+for j in range(10): click(T['back'] + j * .09 + .45, 1500 + 90 * j, .07, .3)
+thud(T['back'] + 1.35, .5); whoosh(T['back'], 1.2, .16)
+riser(T['fast'] - .6); thud(T['fast'] + .3, .45)
+pad_and_pulse(T['slow'] + .6, T['fast'])
+finish('audio.wav')
+print('ok')

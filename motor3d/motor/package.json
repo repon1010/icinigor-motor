@@ -1,0 +1,6 @@
+{
+  "name": "icinigor-motor3d",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": { "three": "0.170.0", "puppeteer-core": "^23.0.0" }
+}
