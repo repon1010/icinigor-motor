@@ -18,6 +18,12 @@ sys.path.insert(5, '/home/claude/bugu')
 import bscenes as BZ
 sys.path.insert(6, '/home/claude/dpf')
 import dscenes as DZ
+sys.path.insert(7, '/home/claude/volan')
+import vscenes as VZ
+sys.path.insert(8, '/home/claude/dct')
+import escenes as EZ
+sys.path.insert(9, '/home/claude/egr')
+import gscenes as GZ
 
 FB = ImageFont.truetype(FONT, 40); FQ = ImageFont.truetype(FONT, 17); FS = ImageFont.truetype(FONT, 13)
 CX, CY = 360, 540   # konu merkezi (sanat koordinatı)
@@ -165,8 +171,28 @@ def subject(im, key):
         dd = ImageDraw.Draw(im)
         DZ.canister(dd, 160, 420, 540, 720, 1., 400, 1.3)
         LS.thermo(dd, 610, 300, 200, 30)
+    elif key == 'matkap3d':
+        paste_sprite(im, '/home/claude/kapak/matkap3d_sprite.png', CX, CY - 5, 590)
     elif key == 'p407':
         paste_sprite(im, '/home/claude/p407/spr/front.png', CX, CY + 20, 600)
+    elif key == 'volan':
+        a2 = np.array(im); E.radial_glow(a2, CX, CY, 320, mix(BG, (120, 50, 10), .5), .6); im.paste(Image.fromarray(a2))
+        dd = ImageDraw.Draw(im)
+        VZ.dmf(dd, CX, CY, 260, 12, 24, 0, grease=.6, wear=.5, crack=True)
+        for k in range(3):
+            r = 290 + k * 34; dd.arc([CX - r, CY - r, CX + r, CY + r], 205, 335, fill=mix(ORANGE, BG, .2 + k * .25), width=6)
+    elif key == 'dct':
+        a2 = np.array(im); E.radial_glow(a2, CX - 180, CY, 260, mix(BG, (120, 50, 10), .6), .7); im.paste(Image.fromarray(a2))
+        dd = ImageDraw.Draw(im)
+        EZ.dct(dd, CX, CY - 20, .95, 1.3, act=1, pre=2, k1=1, heat=.7, shake=0)
+    elif key == 'egr':
+        a2 = np.array(im); E.radial_glow(a2, CX, CY, 300, mix(BG, (70, 50, 20), .6), .7); im.paste(Image.fromarray(a2))
+        dd = ImageDraw.Draw(im)
+        GZ.egr_valve(dd, CX, CY + 130, .95, 1.0, op=.35, soot=.75, oil=.6, target=.8)
+        for k in range(14):
+            rr = random.Random(k); q = rr.random()
+            x = CX + 220 + q * 160 + rr.uniform(-20, 20); y = CY + 80 - q * 260; r = 10 + 24 * q
+            dd.ellipse([x - r, y - r, x + r, y + r], fill=mix((22, 22, 26), BG, q * .6))
     elif key == 'aku':
         AS.battery(im, CX - 30, CY + 20, .95, 1.0, charge=.4)
         AS.thermo(ImageDraw.Draw(im), 640, 360, 300, -12)
