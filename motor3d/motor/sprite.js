@@ -8,7 +8,7 @@ const p = require('puppeteer-core'); const fs = require('fs');
   await pg.goto(`http://localhost:8765/scene3d.html?konu=${konu}`); await pg.waitForFunction('window.READY === true', { timeout: 90000 });
   const shots = await pg.evaluate(async (t, rz, tx, ty, dist) => {
     const E = await import('/engine3d.js');
-    renderAt(t);
+    renderAt(t); if (window.spriteHide) window.spriteHide();
     E.rig.children.forEach(c => { if (c !== E.obj) c.visible = false; }); E.stars.visible = false;
     E.rig.rotation.z = rz; E.obj.position.set(0, 0, 0); E.rig.updateMatrixWorld(true);
     const tg = E.rig.localToWorld(E.V(tx, ty, 0)); const dir = E.V(.32, .3, 1).normalize();

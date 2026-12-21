@@ -267,6 +267,36 @@ export function drawMeter(c, x, y, label, v, max, unit = '', col = BADGE, alpha 
   c.fillStyle = col; c.fillRect(x + 14, y + 54, 302 * Math.max(0, Math.min(1, v / max)), 18);
   c.globalAlpha = 1;
 }
+// ---------- kontrol listesi (O.extra içinden): items [[metin, t0], ...], sırayla kayarak gelir, ✓ ile
+export function drawChecklist(c, t, title, items, y = 260, t1 = 1e9) {
+  if (t < items[0][1] - .3 || t > t1 + .3) return;
+  const a = t > t1 ? 1 - (t - t1) / .3 : 1; c.globalAlpha = a;
+  c.font = `bold 34px ${FONT}`; c.fillStyle = BADGE; c.fillRect(56, y - 50, c.measureText(title).width + 30, 52);
+  c.fillStyle = '#07120e'; c.fillText(title, 71, y - 12);
+  items.forEach(([s, t0], i) => {
+    if (t < t0) return; const p = sm((t - t0) / .3), yy = y + 20 + i * 70;
+    c.font = `bold 30px ${FONT}`; const w = c.measureText(s).width;
+    const x = 56 - (1 - p) * 500;
+    c.fillStyle = 'rgba(8,16,14,.92)'; c.fillRect(x, yy, w + 84, 56); c.strokeStyle = INK; c.lineWidth = 2; c.strokeRect(x, yy, w + 84, 56);
+    c.fillStyle = BADGE; c.fillText('✓', x + 16, yy + 39); c.fillStyle = INK; c.fillText(s, x + 60, yy + 39);
+  });
+  c.globalAlpha = 1;
+}
+// ---------- soru kartı: başlık satırları + A/B/C + 'CEVABINI YORUMA YAZ ↓' + sıradaki
+export function drawQuestion(c, t, t0, lines, opts, next, t1 = 1e9) {
+  if (t < t0 || t > t1 + .3) return;
+  const a = sm((t - t0) / .35) * (t > t1 ? 1 - (t - t1) / .3 : 1); c.globalAlpha = a;
+  const x = 60, y = 180, w = W - 120, h = 170 + 92 * opts.length + 70;
+  c.fillStyle = 'rgba(8,16,14,.94)'; c.fillRect(x, y, w, h); c.strokeStyle = BADGE; c.lineWidth = 4; c.strokeRect(x, y, w, h);
+  c.font = `bold 32px ${FONT}`; c.fillStyle = '#e39a35'; c.fillText('SIRA SENDE:', x + 30, y + 52);
+  c.font = `bold 44px ${FONT}`; c.fillStyle = INK; lines.forEach((s, i) => c.fillText(s, x + 30, y + 108 + i * 54));
+  opts.forEach((s, i) => { const tt = t0 + .5 + i * .35; if (t < tt) return; const yy = y + 100 + lines.length * 54 + i * 92;
+    c.fillStyle = 'rgba(20,48,60,.95)'; c.fillRect(x + 30, yy, w - 60, 72); c.strokeStyle = '#2a7f8a'; c.lineWidth = 2; c.strokeRect(x + 30, yy, w - 60, 72);
+    c.font = `bold 34px ${FONT}`; c.fillStyle = INK; c.fillText(s, x + 54, yy + 48); });
+  if (t > t0 + 1.8 && Math.floor(t * 3) % 2 === 0) { c.font = `bold 32px ${FONT}`; c.fillStyle = '#f0b040'; c.fillText('CEVABINI YORUMA YAZ ↓', x + 30, y + h - 26); }
+  if (next && t > next[1]) { c.font = `bold 30px ${FONT}`; const s = 'SIRADAKİ: ' + next[0]; const ww = c.measureText(s).width; c.fillStyle = 'rgba(8,16,14,.94)'; c.fillRect(x, y + h + 24, ww + 40, 58); c.fillStyle = '#62d6a0'; c.fillText(s, x + 20, y + h + 64); }
+  c.globalAlpha = 1;
+}
 // ---------- kare: güncelle -> kamera -> render -> etiket -> kaplama
 export function frame(t, update, camAt, LAB, O, offY = 0) {
   update(t);

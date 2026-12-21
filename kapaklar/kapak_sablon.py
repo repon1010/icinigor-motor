@@ -173,6 +173,8 @@ def subject(im, key):
         LS.thermo(dd, 610, 300, 200, 30)
     elif key == 'matkap3d':
         paste_sprite(im, '/home/claude/kapak/matkap3d_sprite.png', CX, CY - 5, 590)
+    elif key == 'turbo3d':
+        paste_sprite(im, '/home/claude/kapak/turbo3d_sprite.png', CX, CY - 20, 640)
     elif key == 'p407':
         paste_sprite(im, '/home/claude/p407/spr/front.png', CX, CY + 20, 600)
     elif key == 'volan':
