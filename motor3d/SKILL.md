@@ -111,6 +111,7 @@ Her 3D videodan sonra:
 - `drawLabel` (etiket), `overlay` (vinyet, köşe çerçevesi, rozet, yavaş çekim, alt yazı, başlık, @hesap; `O.extra(ctx,t)` ile ek çizim)
 - `drawMeter` (sayısal gösterge kutusu), `textTexture` + `decal` (parça üstü yazı), `spring` (helezon yay), `screw` (yıldız başlı vida)
 - `rod(r, mat).set(a, b)` (iki nokta arası kol: servo, hatve çubuğu, biyel), `arcArrow` (tork/dönüş yay oku), `arrow` (itme oku), `makeFlow` (hava/sıvı akış parçacıkları)
+- `drawChecklist(c, t, başlık, [[metin, t0]...], y, t1)` ("NE YAPMALI?" listesi, ✓ ile kayarak gelir), `drawQuestion(c, t, t0, satırlar, [A,B,C], [sıradaki, t], t1)` (A/B/C soru kartı + "CEVABINI YORUMA YAZ ↓" + SIRADAKİ). Oto videonun soru ve ne-yapmalı bölümleri bunlarla yapılır.
 - `motor/sprite.js`: kapak için nesneyi şeffaf arka planla render eder (siyah/beyaz zemin farkı). Kapak İçini Gör standart şablonunda kalır (kapak.py: arka plan, çizgiler, halka, turuncu bant); ortaya bu sprite `paste_sprite` ile konur (Batu, 19 Aralık: "formatı koru, sadece ortada matkap olsun").
 - `konu_heli.js`: döner kanatlı örnek (rotor bulanıklık diski, kolektif/siklik salınım plakası, servo + hatve çubukları, açılı + planet dişli, türbin diskleri, kuyruk rotoru, tork okları, iniş pisti, hava akışı).
 - `frame` (tek kare)
@@ -137,6 +138,12 @@ Her 3D videodan sonra:
   - Dönen kanatlar yakın planı kapatıyordu. Kamerayı rotor düzleminin biraz altına alınca (yön y≈0,06) kanatlar ince çizgi gibi kaldı, plaka göründü.
   - Hızlı dönen pervane 30 fps'de takılıyor gibi görünür. Yarı saydam bulanıklık diski + yavaş çekimde gerçek kanatlar kullan.
   - 21 sn video ≈ 630 kare, render ≈ 3 dk.
+- **Turbo (21 Aralık 2026, oto video, 69 sn):**
+  - ElevenLabs bu sefer `words` döndürmedi; boşluk analizi + karakter oranıyla cümle başları bulundu. `words` her zaman gelmeyebilir, iki yolu da hazır tut.
+  - Patlamış görünümde gövdeler ayrılınca hava/egzoz parçacıkları boşlukta kaldı. Patlama sırasında akışları çarkların etrafına (eksenel giriş + radyal çıkış) bağlayan ikinci bir yol kullan.
+  - Çark arka plakası (R) kanatları kapattı; arka plaka R×0,72 olmalı.
+  - Tam render arka planda çalışırken aynı anda ikinci Chrome (sprite) açmak render'ı belirgin yavaşlatıyor; 2080 kare yaklaşık 13 dk sürdü. Sprite'ı render'dan önce ya da sonra al.
+  - Kapak sprite'ında karter, filtre gibi yan parçaları `window.spriteHide` ile gizle; nesne kesik çıkarsa mesafeyi artır (turbo için 13,5).
 - **Kapak:** 3D video da olsa kapak standart şablonda kalır; ortaya `sprite.js` ile şeffaf 3D render konur.
 - **Yazım:** Matkap Reel açıklamasında "Tetiğe" yerine "Teteğe" yazıldı ve API'yle düzeltilemedi. Paylaşmadan önce açıklamayı kelime kelime oku.
 
