@@ -19,6 +19,12 @@ Kaynak her zaman GitHub: `repon1010/icinigor-motor`, klasör `motor3d/`. Bu bece
 - **Hareket anlatıma bağlı:** "Raylara kayarak oturur" deniyorsa batarya raylarda kayar ve tık sesiyle oturur. "Ne kadar basarsan" deniyorsa tetik değişken basılır, akım parçacıkları ve motor hızı buna uyar. "Kavramayı kaydırır" deniyorsa uç durur, çember dişli döner, bilyeler zıplar ve tık tık sesi gelir.
 - Süre bütçesi: detaylı model + önizleme turları için ilk sürümün yaklaşık iki katı zaman ayır. Hızlı ama düz video teslim etme.
 
+## Referans görseller (Batu, 22 Aralık 2026)
+- Batu "ihtiyacın olan görüntü olursa söyle" dedi ve enjektör için 5 referans gönderdi: dış görünüş, patlatma sırası, kesit + akış renkleri, koklaşmış meme. Bunlar `referanslar/` klasöründe.
+- Yeni konuda mekanizma karmaşıksa, başlamadan önce ya da ilk önizlemeden sonra Batu'dan dış görünüş + kesit + patlatma referansı iste. Neyin işe yarayacağını tek tek yaz.
+- Referansı videoya YAPIŞTIRMA; ondan oran, parça sırası, renk dili (yüksek basınç turuncu, düşük basınç/dönüş mavi) ve arıza görünümünü al, 3D'de modelle.
+- Akış: önce seslendirmesiz 20-25 sn örnek, Batu onaylarsa seslendirmeli ana video.
+
 ## Format (Batu'nun gönderdiği referans Reel'den)
 - Gerçek 3D render, 1080x1920, 30 fps. Yumuşak kenarlar, metalde yansıma. "Daha net" istendi: piksel motorundaki 720x1280 çözünürlüğe dönme.
 - Koyu yeşil-siyah zemin (#0b1311), uzakta sönük yıldız noktaları, kenarlarda vinyet, dört köşede ince beyaz köşe çerçeveleri.
@@ -112,6 +118,7 @@ Her 3D videodan sonra:
 - `drawMeter` (sayısal gösterge kutusu), `textTexture` + `decal` (parça üstü yazı), `spring` (helezon yay), `screw` (yıldız başlı vida)
 - `rod(r, mat).set(a, b)` (iki nokta arası kol: servo, hatve çubuğu, biyel), `arcArrow` (tork/dönüş yay oku), `arrow` (itme oku), `makeFlow` (hava/sıvı akış parçacıkları)
 - `drawChecklist(c, t, başlık, [[metin, t0]...], y, t1)` ("NE YAPMALI?" listesi, ✓ ile kayarak gelir), `drawQuestion(c, t, t0, satırlar, [A,B,C], [sıradaki, t], t1)` (A/B/C soru kartı + "CEVABINI YORUMA YAZ ↓" + SIRADAKİ). Oto videonun soru ve ne-yapmalı bölümleri bunlarla yapılır.
+- `sectionShell([[y0,y1,dışR,delikR,mat,hex?],...], capMat)` → {back, front}: GERÇEK KESİT. Ön yarı (`front`) saydamlaşıp kalkar; arka yarı + iç delik + z=0'daki fırçalanmış kesit yüzleri kalır (Batu'nun kesit referanslarındaki görünüm). `brushedTexture()` kesit yüzü, `noiseTexture()` döküm pürüzü (`bumpMap`).
 - `motor/sprite.js`: kapak için nesneyi şeffaf arka planla render eder (siyah/beyaz zemin farkı). Kapak İçini Gör standart şablonunda kalır (kapak.py: arka plan, çizgiler, halka, turuncu bant); ortaya bu sprite `paste_sprite` ile konur (Batu, 19 Aralık: "formatı koru, sadece ortada matkap olsun").
 - `konu_heli.js`: döner kanatlı örnek (rotor bulanıklık diski, kolektif/siklik salınım plakası, servo + hatve çubukları, açılı + planet dişli, türbin diskleri, kuyruk rotoru, tork okları, iniş pisti, hava akışı).
 - `frame` (tek kare)
@@ -144,6 +151,11 @@ Her 3D videodan sonra:
   - Çark arka plakası (R) kanatları kapattı; arka plaka R×0,72 olmalı.
   - Tam render arka planda çalışırken aynı anda ikinci Chrome (sprite) açmak render'ı belirgin yavaşlatıyor; 2080 kare yaklaşık 13 dk sürdü. Sprite'ı render'dan önce ya da sonra al.
   - Kapak sprite'ında karter, filtre gibi yan parçaları `window.spriteHide` ile gizle; nesne kesik çıkarsa mesafeyi artır (turbo için 13,5).
+- **Enjektör (22 Aralık 2026, örnek):**
+  - Etiket anchor'ı `P.x.localToWorld(V(...))` parçanın yerel koordinatıdır. Mutlak koordinat yazarsan `base` iki kez eklenir ve etiket ekran dışına kaçar. Yardımcı kullan: `at = (k, v) => () => P[k].localToWorld(v.clone().sub(P[k].userData.base))`.
+  - Kesitte tam çember oluk/halka ve conta torusları havada kalır; bunları `front` grubuna koy.
+  - Dikey patlatmada parçaların sırası ve aralığı referanstaki gibi olmalı; iç parçalar kapağın içinde kalırsa ofsetleri aç.
+  - Koklaşma birikintisini sadece görünen (arka) yarıya ve meme yüzeyine yapıştır; küçük, basık küreler.
 - **Kapak:** 3D video da olsa kapak standart şablonda kalır; ortaya `sprite.js` ile şeffaf 3D render konur.
 - **Yazım:** Matkap Reel açıklamasında "Tetiğe" yerine "Teteğe" yazıldı ve API'yle düzeltilemedi. Paylaşmadan önce açıklamayı kelime kelime oku.
 

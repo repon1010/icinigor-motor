@@ -119,6 +119,33 @@ export function makeFlow(n, mat, size, parent = rig) {
   const L = []; for (let i = 0; i < n; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(size[0], size[1], size[2]), mat); parent.add(m); L.push(m); }
   return (t, fn, speed, count = n) => L.forEach((m, i) => { m.visible = i < count; if (m.visible) { const u = ((t * speed + i * .6180339) % 1 + 1) % 1; m.position.copy(fn(i, u)); } });
 }
+// fırçalanmış metal (kesit yüzeyi) ve döküm pürüzü (bumpMap)
+export function brushedTexture(base = '#b9bfc8') {
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 256; const c = cv.getContext('2d');
+  c.fillStyle = base; c.fillRect(0, 0, 256, 256);
+  let s = 5; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 900; i++) { const y = r() * 256, x = r() * 256, l = 20 + r() * 90, a = (r() * .25).toFixed(2); c.strokeStyle = r() > .5 ? `rgba(255,255,255,${a})` : `rgba(40,44,50,${a})`; c.lineWidth = 1; c.beginPath(); c.moveTo(x, y); c.lineTo(x + l, y + l * .35); c.stroke(); }
+  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.wrapS = tx.wrapT = THREE.RepeatWrapping; return tx;
+}
+export function noiseTexture(size = 256, scale = 1) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = size; const c = cv.getContext('2d'); const im = c.createImageData(size, size);
+  let s = 9; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < size * size; i++) { const v = 110 + r() * 120; im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = v; im.data[i * 4 + 3] = 255; }
+  c.putImageData(im, 0, 0); c.filter = 'blur(1px)'; c.drawImage(cv, 0, 0);
+  const tx = new THREE.CanvasTexture(cv); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(scale, scale); return tx;
+}
+// kesit gövde: bölümler [y0, y1, dışR, delikR, malzeme, (hex)] -> {back, front} grupları; kesit yüzü z=0'da fırçalanmış metal
+export function sectionShell(secs, capMat) {
+  const back = new THREE.Group(), front = new THREE.Group();
+  for (const [y0, y1, R, r, mat, hex] of secs) {
+    const h = y1 - y0, seg = hex ? 6 : 48, yc = (y0 + y1) / 2;
+    const ob = new THREE.Mesh(new THREE.CylinderGeometry(R, R, h, seg, 1, true, Math.PI / 2, Math.PI), mat); ob.position.y = yc; back.add(ob);
+    const ib = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 32, 1, true, Math.PI / 2, Math.PI), M(0x3a3e44, { metalness: .6, roughness: .5, side: THREE.BackSide })); ib.position.y = yc; back.add(ib);
+    for (const sx of [-1, 1]) { const cp = new THREE.Mesh(new THREE.PlaneGeometry(R - r, h), capMat); cp.position.set(sx * (r + R) / 2, yc, 0.001); back.add(cp); }
+    const of = new THREE.Mesh(new THREE.CylinderGeometry(R, R, h, seg, 1, false, -Math.PI / 2, Math.PI), mat.clone()); of.position.y = yc; front.add(of);
+  }
+  return { back, front };
+}
 export function woodTexture() {
   const cv = document.createElement('canvas'); cv.width = 256; cv.height = 256; const c = cv.getContext('2d');
   c.fillStyle = '#b98852'; c.fillRect(0, 0, 256, 256);
