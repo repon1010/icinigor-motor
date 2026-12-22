@@ -334,3 +334,13 @@ export function frame(t, update, camAt, LAB, O, offY = 0) {
   for (const [s, a, t0, t1, dx, dy] of LAB) if (t >= t0 && t <= t1 + .25) drawLabel(s, a(), t, t0, t1, dx, dy);
   overlay(t, O);
 }
+// ---------- bölüm başlığı (O.extra içinden): turuncu numara kutusu + başlık, soldan kayar
+export function drawSection(c, t, num, text, t0, t1, y = 150) {
+  if (t < t0 || t > t1 + .3) return;
+  const p = sm((t - t0) / .35), a = t > t1 ? 1 - (t - t1) / .3 : 1; c.globalAlpha = a;
+  c.font = `bold 40px ${FONT}`; const w = c.measureText(text).width, x = 56 - (1 - p) * 600;
+  c.fillStyle = '#e39a35'; c.fillRect(x, y, 64, 64); c.fillStyle = '#07120e'; c.fillText(String(num), x + 20, y + 47);
+  c.fillStyle = 'rgba(8,16,14,.92)'; c.fillRect(x + 64, y, w + 40, 64); c.strokeStyle = '#e39a35'; c.lineWidth = 3; c.strokeRect(x, y, w + 104, 64);
+  c.fillStyle = INK; c.fillText(text.slice(0, Math.floor((t - t0) * 30)), x + 84, y + 46);
+  c.globalAlpha = 1;
+}

@@ -119,6 +119,7 @@ Her 3D videodan sonra:
 - `rod(r, mat).set(a, b)` (iki nokta arası kol: servo, hatve çubuğu, biyel), `arcArrow` (tork/dönüş yay oku), `arrow` (itme oku), `makeFlow` (hava/sıvı akış parçacıkları)
 - `drawChecklist(c, t, başlık, [[metin, t0]...], y, t1)` ("NE YAPMALI?" listesi, ✓ ile kayarak gelir), `drawQuestion(c, t, t0, satırlar, [A,B,C], [sıradaki, t], t1)` (A/B/C soru kartı + "CEVABINI YORUMA YAZ ↓" + SIRADAKİ). Oto videonun soru ve ne-yapmalı bölümleri bunlarla yapılır.
 - `sectionShell([[y0,y1,dışR,delikR,mat,hex?],...], capMat)` → {back, front}: GERÇEK KESİT. Ön yarı (`front`) saydamlaşıp kalkar; arka yarı + iç delik + z=0'daki fırçalanmış kesit yüzleri kalır (Batu'nun kesit referanslarındaki görünüm). `brushedTexture()` kesit yüzü, `noiseTexture()` döküm pürüzü (`bumpMap`).
+- `drawSection(c, t, no, başlık, t0, t1)`: sebep bölümü başlığı (turuncu numara kutusu + daktilo başlık, soldan kayar). Oto videoda "1 · KİRLİ YAKIT" gibi her sebebin başında.
 - `motor/sprite.js`: kapak için nesneyi şeffaf arka planla render eder (siyah/beyaz zemin farkı). Kapak İçini Gör standart şablonunda kalır (kapak.py: arka plan, çizgiler, halka, turuncu bant); ortaya bu sprite `paste_sprite` ile konur (Batu, 19 Aralık: "formatı koru, sadece ortada matkap olsun").
 - `konu_heli.js`: döner kanatlı örnek (rotor bulanıklık diski, kolektif/siklik salınım plakası, servo + hatve çubukları, açılı + planet dişli, türbin diskleri, kuyruk rotoru, tork okları, iniş pisti, hava akışı).
 - `frame` (tek kare)
@@ -156,6 +157,12 @@ Her 3D videodan sonra:
   - Kesitte tam çember oluk/halka ve conta torusları havada kalır; bunları `front` grubuna koy.
   - Dikey patlatmada parçaların sırası ve aralığı referanstaki gibi olmalı; iç parçalar kapağın içinde kalırsa ofsetleri aç.
   - Koklaşma birikintisini sadece görünen (arka) yarıya ve meme yüzeyine yapıştır; küçük, basık küreler.
+- **Enjektör ana video (22 Aralık 2026, oto video, 71 sn):**
+  - Cümle başlarını hece hizalamasıyla bul: her cümlenin ünlü sayısı (Türkçede hece sayısı) ile konuşma bölütlerinin sürelerini dinamik programlamayla eşle. Karakter oranından çok daha isabetli; sondan geriye yapılan kontrolle aynı sonucu verdi.
+  - Kancaya t=0'dan tam görünen soru kutusu ("DİZEL ZOR MU ÇALIŞIYOR?") ve hafif titreme (`rig.position.x` sinüs) eklendi.
+  - Arıza görselleri: aşınan yuva (kırmızı yanan halka + etrafında dönen toz), su (hat içinde mavi damlalar + iğnede pas lekeleri + iğne rengi kararır), koklaşma (büyüyen kabuk + kısa/eğri jetler + duman). Her biri kendi göstergesiyle (GERİ KAÇAK, YAĞLAMA, PÜSKÜRTME).
+  - Yakın planda pas lekeleri iri göründü; küre yarıçapını 0,008-0,016'da tut. Meme altına konan ısı parlaması (büyük alev küresi) kahverengi leke gibi durdu; kullanma.
+  - Bu sahne kare başına ~0,55 sn: 2140 kare ~20 dk. Arka planda çalıştır.
 - **Kapak:** 3D video da olsa kapak standart şablonda kalır; ortaya `sprite.js` ile şeffaf 3D render konur.
 - **Yazım:** Matkap Reel açıklamasında "Tetiğe" yerine "Teteğe" yazıldı ve API'yle düzeltilemedi. Paylaşmadan önce açıklamayı kelime kelime oku.
 
