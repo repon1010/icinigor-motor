@@ -115,8 +115,9 @@ export function arrow(L, th, mat) {
   const c = new THREE.Mesh(new THREE.ConeGeometry(th * 2.6, th * 6, 16), mat); c.position.y = L + th * 3; g.add(c); return g;
 }
 // akış parçacıkları (hava, sıvı, gaz): fn(i, u) -> Vector3, u 0..1 ilerleme; update(t, speed, visibleCount)
-export function makeFlow(n, mat, size, parent = rig) {
-  const L = []; for (let i = 0; i < n; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(size[0], size[1], size[2]), mat); parent.add(m); L.push(m); }
+export function makeFlow(n, mat, size, parent = rig) {               // size: [x,y,z] kutu ya da sayı (küre yarıçapı)
+  const geo = typeof size === 'number' ? new THREE.SphereGeometry(size, 10, 8) : new THREE.BoxGeometry(size[0], size[1], size[2]);
+  const L = []; for (let i = 0; i < n; i++) { const m = new THREE.Mesh(geo, mat); parent.add(m); L.push(m); }
   return (t, fn, speed, count = n) => L.forEach((m, i) => { m.visible = i < count; if (m.visible) { const u = ((t * speed + i * .6180339) % 1 + 1) % 1; m.position.copy(fn(i, u)); } });
 }
 // fırçalanmış metal (kesit yüzeyi) ve döküm pürüzü (bumpMap)
@@ -305,7 +306,8 @@ export function drawChecklist(c, t, title, items, y = 260, t1 = 1e9) {
     c.font = `bold 30px ${FONT}`; const w = c.measureText(s).width;
     const x = 56 - (1 - p) * 500;
     c.fillStyle = 'rgba(8,16,14,.92)'; c.fillRect(x, yy, w + 84, 56); c.strokeStyle = INK; c.lineWidth = 2; c.strokeRect(x, yy, w + 84, 56);
-    c.fillStyle = BADGE; c.fillText('✓', x + 16, yy + 39); c.fillStyle = INK; c.fillText(s, x + 60, yy + 39);
+    const bad = s.startsWith('✗ '), txt = bad ? s.slice(2) : s;   // '✗ ' ile başlayan madde: kırmızı çarpı (yapma!)
+    c.fillStyle = bad ? '#ff6a5a' : BADGE; c.fillText(bad ? '✗' : '✓', x + 16, yy + 39); c.fillStyle = bad ? '#ffb0a8' : INK; c.fillText(txt, x + 60, yy + 39);
   });
   c.globalAlpha = 1;
 }

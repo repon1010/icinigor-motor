@@ -119,6 +119,11 @@ Her 3D videodan sonra:
 - `rod(r, mat).set(a, b)` (iki nokta arası kol: servo, hatve çubuğu, biyel), `arcArrow` (tork/dönüş yay oku), `arrow` (itme oku), `makeFlow` (hava/sıvı akış parçacıkları)
 - `drawChecklist(c, t, başlık, [[metin, t0]...], y, t1)` ("NE YAPMALI?" listesi, ✓ ile kayarak gelir), `drawQuestion(c, t, t0, satırlar, [A,B,C], [sıradaki, t], t1)` (A/B/C soru kartı + "CEVABINI YORUMA YAZ ↓" + SIRADAKİ). Oto videonun soru ve ne-yapmalı bölümleri bunlarla yapılır.
 - `sectionShell([[y0,y1,dışR,delikR,mat,hex?],...], capMat)` → {back, front}: GERÇEK KESİT. Ön yarı (`front`) saydamlaşıp kalkar; arka yarı + iç delik + z=0'daki fırçalanmış kesit yüzleri kalır (Batu'nun kesit referanslarındaki görünüm). `brushedTexture()` kesit yüzü, `noiseTexture()` döküm pürüzü (`bumpMap`).
+- `drawChecklist` maddesi `'✗ '` ile başlarsa kırmızı çarpıyla "YAPMA" maddesi olur (ör. `'✗ DEPOYA BENZİN KOYMA'`).
+- `makeFlow(n, mat, boyut)`: boyut dizi ise kutu, sayı ise küre (yakıt damlası, kar tanesi için küre daha iyi görünüyor).
+- `motor/vo_align.py vo.txt vo.wav`: seslendirmede cümle/ibare başlarını yazdırır (hece + konuşma bölütleri + dinamik programlama). `T` değerlerini buradan al.
+- audio3d: `wind(t0, t1)` soğuk rüzgâr, `crackle(t0, t1)` donma/buz çıtırtısı, `drip(t0)` damla.
+- `konu_donma.js`: mikro zoom örneği (InstancedMesh ile 30 parafin zinciri; sıcakta serbest dönen, soğukta tabaka halinde dizilen moleküller), yukarıdan kesit görünümü (kapak ve üst uç kapak saydamlaşır), pliseli kâğıt (`ExtrudeGeometry` yıldız profil), termometre karşılaştırma kaplaması.
 - `drawSection(c, t, no, başlık, t0, t1)`: sebep bölümü başlığı (turuncu numara kutusu + daktilo başlık, soldan kayar). Oto videoda "1 · KİRLİ YAKIT" gibi her sebebin başında.
 - `motor/sprite.js`: kapak için nesneyi şeffaf arka planla render eder (siyah/beyaz zemin farkı). Kapak İçini Gör standart şablonunda kalır (kapak.py: arka plan, çizgiler, halka, turuncu bant); ortaya bu sprite `paste_sprite` ile konur (Batu, 19 Aralık: "formatı koru, sadece ortada matkap olsun").
 - `konu_heli.js`: döner kanatlı örnek (rotor bulanıklık diski, kolektif/siklik salınım plakası, servo + hatve çubukları, açılı + planet dişli, türbin diskleri, kuyruk rotoru, tork okları, iniş pisti, hava akışı).
@@ -163,6 +168,13 @@ Her 3D videodan sonra:
   - Arıza görselleri: aşınan yuva (kırmızı yanan halka + etrafında dönen toz), su (hat içinde mavi damlalar + iğnede pas lekeleri + iğne rengi kararır), koklaşma (büyüyen kabuk + kısa/eğri jetler + duman). Her biri kendi göstergesiyle (GERİ KAÇAK, YAĞLAMA, PÜSKÜRTME).
   - Yakın planda pas lekeleri iri göründü; küre yarıçapını 0,008-0,016'da tut. Meme altına konan ısı parlaması (büyük alev küresi) kahverengi leke gibi durdu; kullanma.
   - Bu sahne kare başına ~0,55 sn: 2140 kare ~20 dk. Arka planda çalıştır.
+- **Dizel donma (23 Aralık 2026, oto video, 65 sn):**
+  - `RingGeometry` yarım halkasını `rotateX(-π/2)` ile yatırınca y>0 yarısı z<0'a (arkaya) gider. Açıyı ters verince "arka" yarım diskler önde kaldı ve kesitte koca siyah disk göründü. Yarım parçaların hangi tarafta olduğunu önizlemede mutlaka kontrol et.
+  - Saydamlık 0 olan ama `depthWrite` açık bir yüzey (buzlanma katmanı) arkasındaki yazıyı (decal) şerit şeklinde gizledi. Görünmez başlayan saydam katmanlarda `depthWrite: false`.
+  - Kesitte kâğıdın kirli (dış) yüzü arka yarıda kaldığı için önden görünmedi. Çözüm: o bölümde kapağı ve üst uç kapağı saydamlaştırıp yukarıdan (yön [.15,1.7,.75]) bakmak; pliseler yıldız gibi, mum kristalleri uçlarda görünüyor.
+  - Dikey video dar: yan yana dizilen parçalar (depo, filtre, pompa) kadraja sığmıyor. Depoyu sol alta, pompayı sağ üste koyunca 13-14 mesafede hepsi göründü.
+  - Kaplama (termometre, kontrol listesi) alt yarıdayken nesneyi üst yarıya almak için kamera hedefini nesnenin ALTINA koy (hedef y ≈ nesne y - 2,5).
+  - `at(k, v)` içinde v, parçanın taban (base) konumunu da içeren mutlak koordinattır; base'i sıfır olmayan parçada (pompa, depo) yerel koordinat yazınca etiket boşluğu gösterdi.
 - **Kapak:** 3D video da olsa kapak standart şablonda kalır; ortaya `sprite.js` ile şeffaf 3D render konur.
 - **Yazım:** Matkap Reel açıklamasında "Tetiğe" yerine "Teteğe" yazıldı ve API'yle düzeltilemedi. Paylaşmadan önce açıklamayı kelime kelime oku.
 

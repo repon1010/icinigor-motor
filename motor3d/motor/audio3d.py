@@ -42,6 +42,13 @@ def grind(mask, g=.09):                # delme/sürtünme gürültüsü, mask 0-
     bed(bn * mask * (.6 + .4 * np.sin(2 * np.pi * 37 * t)) * (1 + .5 * (rng.random(N) > .97)) * g)
 def hum(t0, t1, f=100, g=.04):
     t = S['t']; bed(((t > t0) & (t < t1)) * g * np.sin(2 * np.pi * f * t) * (.7 + .3 * np.sin(2 * np.pi * 3 * t)))
+def wind(t0, t1, g=.05):               # soğuk rüzgâr uğultusu (yavaş dalgalanan alçak geçiren gürültü)
+    t = S['t']; n = rng.standard_normal(S['N']); lp = np.convolve(n, np.ones(60) / 60, 'same')
+    m = sm((t - t0) / .4) * (1 - sm((t - t1 + .4) / .4)); bed(lp * m * g * 6 * (.6 + .4 * np.sin(2 * np.pi * .35 * t) * np.sin(2 * np.pi * .13 * t + 1)))
+def crackle(t0, t1, rate=18, g=.12):    # donma/buz çıtırtısı: rastgele kısa yüksek tıklar
+    for k in np.sort(rng.uniform(t0, t1, int((t1 - t0) * rate))): click(k, 2500 + rng.random() * 4500, .012 + rng.random() * .02, g * (.4 + .6 * rng.random()))
+def drip(t0, g=.15):                    # damla: aşağı kayan kısa sinüs
+    x, e = env(.09, .001, .03); add(t0, g * e * np.sin(2 * np.pi * (1400 - 6000 * x) * x))
 def pad_and_pulse(p0, p1, bpm=100, g=.05):
     t = S['t']
     bed(sum(np.sin(2 * np.pi * f0 * t + p) for f0, p in ((55, 0), (82.4, 1), (110, 2), (164.8, .5))) / 4 * g * (.8 + .2 * np.sin(2 * np.pi * .2 * t)))
