@@ -175,6 +175,13 @@ Her 3D videodan sonra:
   - Dikey video dar: yan yana dizilen parçalar (depo, filtre, pompa) kadraja sığmıyor. Depoyu sol alta, pompayı sağ üste koyunca 13-14 mesafede hepsi göründü.
   - Kaplama (termometre, kontrol listesi) alt yarıdayken nesneyi üst yarıya almak için kamera hedefini nesnenin ALTINA koy (hedef y ≈ nesne y - 2,5).
   - `at(k, v)` içinde v, parçanın taban (base) konumunu da içeren mutlak koordinattır; base'i sıfır olmayan parçada (pompa, depo) yerel koordinat yazınca etiket boşluğu gösterdi.
+- **LPG (25 Aralık 2026, oto video, 76 sn):**
+  - Kameraya doğru (z) patlatılan parçalar (regülatör kapağı, yay, zar) içeriyi kapattı. Kameraya bakan yüzü olan parçada patlatmayı yukarı-öne yap (y ×1,7, z ×0,45); kamera önce yığını, sonra açılan gövdeyi göstersin.
+  - Kesitte kutu biçimli kapakta (silindir kapağı) kanallar: düzleştirilmiş koyu `TubeGeometry` (`scale.z = .02`) kesit yüzünün 4 mm önüne. Oyulmuş kanal gibi görünüyor.
+  - Kapalı boru (emme manifoldu) içindeki damlacıklar görünmüyor; o bölümde boruyu yarı saydam yap ya da parçacıkları kesit yüzünün önünden geçir.
+  - Yakın planda büyük parçacıklar (0,05) top gibi duruyor; supap yakın planında 0,02-0,03 kullan.
+  - Sol üstteki etiketler `drawSection` başlığının altına girdi; bölüm başlığı varken etiketleri sağa/aşağı aç.
+  - Kesitte önde kalan eksantrikler yakın planı kapattı; gerekirse z'de arkaya al.
 - **Kapak:** 3D video da olsa kapak standart şablonda kalır; ortaya `sprite.js` ile şeffaf 3D render konur.
 - **Yazım:** Matkap Reel açıklamasında "Tetiğe" yerine "Teteğe" yazıldı ve API'yle düzeltilemedi. Paylaşmadan önce açıklamayı kelime kelime oku.
 
