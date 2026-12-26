@@ -120,6 +120,7 @@ Her 3D videodan sonra:
 - `drawChecklist(c, t, başlık, [[metin, t0]...], y, t1)` ("NE YAPMALI?" listesi, ✓ ile kayarak gelir), `drawQuestion(c, t, t0, satırlar, [A,B,C], [sıradaki, t], t1)` (A/B/C soru kartı + "CEVABINI YORUMA YAZ ↓" + SIRADAKİ). Oto videonun soru ve ne-yapmalı bölümleri bunlarla yapılır.
 - `sectionShell([[y0,y1,dışR,delikR,mat,hex?],...], capMat)` → {back, front}: GERÇEK KESİT. Ön yarı (`front`) saydamlaşıp kalkar; arka yarı + iç delik + z=0'daki fırçalanmış kesit yüzleri kalır (Batu'nun kesit referanslarındaki görünüm). `brushedTexture()` kesit yüzü, `noiseTexture()` döküm pürüzü (`bumpMap`).
 - `drawChecklist` maddesi `'✗ '` ile başlarsa kırmızı çarpıyla "YAPMA" maddesi olur (ör. `'✗ DEPOYA BENZİN KOYMA'`).
+- `studioLights`, `enableShadows`, `helicalGear`, `meshPhase`, `energyCable`, `clashCheck`: gerçekçilik paketi (yukarıda).
 - `makeFlow(n, mat, boyut)`: boyut dizi ise kutu, sayı ise küre (yakıt damlası, kar tanesi için küre daha iyi görünüyor).
 - `motor/vo_align.py vo.txt vo.wav`: seslendirmede cümle/ibare başlarını yazdırır (hece + konuşma bölütleri + dinamik programlama). `T` değerlerini buradan al.
 - audio3d: `wind(t0, t1)` soğuk rüzgâr, `crackle(t0, t1)` donma/buz çıtırtısı, `drip(t0)` damla.
@@ -130,6 +131,15 @@ Her 3D videodan sonra:
 - `frame` (tek kare)
 - `konu_matkap2.js` (detaylı örnek, ÖNCE BUNA BAK): torna profilli gövde, eğrili sap + kauçuk, havalandırma, vida, soket + raylar + kontaklar, batarya (dil, bıçaklar, gösterge, yazı, saydam kabuk + 10 hücre), tetik profili, kontrol kartı, yön düğmesi, motor arka kapağı (fırça yuvası + yay), kolektör dilimleri, dişli kutusu kapağı, bilyeli kavrama, rakamlı tork halkası, kayma anında çember dişli dönüşü (aR = (aC·(Zs+Zr) − aS·Zs)/Zr).
 - Konu dosyasında örnek: kablo + akım parçacıkları (CatmullRom tüp + kayan küreler), planet dişli (güneş/planet/çember, taşıyıcı), DC motor (armatür, bobin, mıknatıs, fırça), mandren çeneleri.
+
+## GERÇEKÇİLİK ÇITASI (Batu, 26 Aralık 2026) — her videoda uygula
+Batu: "Her şeyi daha fazla detaylandır, daha gerçekçi olsun. Kablolar birbirinin içine girmesin. Akıntıların borudan gittiği belli olsun. Işıklandırmayı güzel yap. Bloklar birbirine girmesin. Çarkların dişleri belli olsun. Konunun fotoğraflarını bul, ona göre tasarla."
+- **Referans:** Önce konunun gerçek parçalarını araştır (görsel arama + teknik doküman: diş sayıları, yerleşim, bağlantılar). Çalışma alanı görsel sitelerine erişemiyor; görselleri kendin göremiyorsan ölçü/yerleşimi teknik metinden al ve raporda söyle, Batu'dan fotoğraf iste.
+- **Işık:** `studioLights({ box, env })` (yumuşak gölgeli ana ışık + sıcak dolgu + soğuk arka ışık + güçlü ortam yansıması), model kurulunca `enableShadows(rig)`. Gölge render süresini ~%30 artırır; değer.
+- **Dişliler:** Gerçek diş sayısı ve modül; kavrama için `meshPhase.planet/ring/pair` (dişler iç içe girmez). Planetlerde (Zs+Zr)/N tam sayı olmalı. Dış eşlerde helisel `helicalGear` (eşinde ters ve yarıçap oranıyla ölçekli helis).
+- **Kablolar/borular:** `energyCable(eğri, r)` (yarı saydam kılıf + içinde akan ışık darbeleri; yön +1/-1/0). Kabloları ölçüyle döşe, `clashCheck` ile kontrol et (konsolda "çakışma yok" görmelisin).
+- **Bloklar:** İç parçalar gövdeden taşmasın (dişli yarıçapı + diş yüksekliği < gövde iç ölçüsü). Önizlemede her bölümde iç içe geçen parça var mı bak.
+- **Detay:** vida/cıvata sırası, kaburga, sargı uçları, laminasyon, mıknatıs, rulman bilyeleri, körük, lastik diş blokları, yazılar.
 
 ## Öğrenilenler
 - **Matkap (19 Aralık 2026):**
@@ -182,6 +192,12 @@ Her 3D videodan sonra:
   - Yakın planda büyük parçacıklar (0,05) top gibi duruyor; supap yakın planında 0,02-0,03 kullan.
   - Sol üstteki etiketler `drawSection` başlığının altına girdi; bölüm başlığı varken etiketleri sağa/aşağı aç.
   - Kesitte önde kalan eksantrikler yakın planı kapattı; gerekirse z'de arkaya al.
+- **Hibrit (26 Aralık 2026, oto video, 72 sn):**
+  - gearGeo dişlisinin `rotation.x = psi + π/2` (şekil açısı A, eksen etrafında β = A - π/2'ye düşer). meshPhase bu çerçevede çalışır.
+  - Kameraya dönük dişli yüzünü (planet seti) göstermek için önündeki parçaları (MG1, motor) o bölümde eksen boyunca uzaklaştır ("mini patlatma" exB); yoksa emme manifoldu gibi öndeki parçalar kadrajı kapatır.
+  - Gövdeyi sectionShell ile x eksenine çevirirken yarıları döndürülmemiş bir gruba koy; döndürülmüş gruba eklenen kaburga/cıvata yanlış yere gider.
+  - Ortak malzemeye (alu) setOpacity uygulamak her yerde saydamlaştırır; saydamlaşacak grubu `fadeable` ile klonla.
+  - makeCam anahtar zamanı varış zamanıdır; kısa çekimde aynı hedefle ikinci anahtar ekleyip beklet.
 - **Kapak:** 3D video da olsa kapak standart şablonda kalır; ortaya `sprite.js` ile şeffaf 3D render konur.
 - **Yazım:** Matkap Reel açıklamasında "Tetiğe" yerine "Teteğe" yazıldı ve API'yle düzeltilemedi. Paylaşmadan önce açıklamayı kelime kelime oku.
 

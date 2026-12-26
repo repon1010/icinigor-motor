@@ -346,3 +346,60 @@ export function drawSection(c, t, num, text, t0, t1, y = 150) {
   c.fillStyle = INK; c.fillText(text.slice(0, Math.floor((t - t0) * 30)), x + 84, y + 46);
   c.globalAlpha = 1;
 }
+
+// ---------- GERÇEKÇİLİK PAKETİ (26 Aralık 2026)
+// stüdyo ışığı: yumuşak gölgeli ana ışık + sıcak dolgu + soğuk kenar + daha güçlü ortam yansıması
+export function studioLights({ shadows = true, box = 9, env = .85, center = [0, 0, 0] } = {}) {
+  scene.environmentIntensity = env; renderer.toneMappingExposure = 1.1;
+  const key = new THREE.DirectionalLight(0xfff1df, 2.4); key.position.set(center[0] + 6, center[1] + 10, center[2] + 8); key.target.position.set(...center); scene.add(key, key.target);
+  const fill = new THREE.DirectionalLight(0xffc89a, .55); fill.position.set(-8, 2, 6); scene.add(fill);
+  const back = new THREE.DirectionalLight(0x9fd8ff, 1.0); back.position.set(-3, 6, -9); scene.add(back);
+  if (shadows) {
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0004; key.shadow.normalBias = .02;
+    Object.assign(key.shadow.camera, { left: -box, right: box, top: box, bottom: -box, near: 1, far: 40 }); key.shadow.radius = 3;
+  }
+  return key;
+}
+export function enableShadows(root = rig) {      // modeli kurduktan sonra çağır (saydam ve parlayan parçalar gölge atmaz)
+  root.traverse(o => { if (o.isMesh) { const tr = o.material.transparent || (o.material.emissiveIntensity > .8); o.castShadow = !tr; o.receiveShadow = true; } });
+}
+// helisel dişli: gearGeo + eksen boyunca burulma (Prius dişlileri helisel)
+export function helicalGear(Z, m, depth, helix = .35, internal = false, outerR = 0) {
+  const g = gearGeo(Z, m, depth, internal, outerR), pa = g.attributes.position;
+  for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i), a = x / depth * helix; pa.setY(i, y * Math.cos(a) - z * Math.sin(a)); pa.setZ(i, y * Math.sin(a) + z * Math.cos(a)); }
+  g.computeVertexNormals(); return g;
+}
+// dişli kavrama fazı: güneş/planet ve planet/çember dişlerini birbirine girmeden yerleştirir (gearGeo diş merkezi = adımın .425'i)
+export const meshPhase = {
+  planet: (theta, Zs, Zp, psiS = 0) => { const f = (((theta - psiS) / (2 * Math.PI / Zs)) % 1 + 1) % 1; return theta + Math.PI - (1.35 - f) * 2 * Math.PI / Zp; },
+  ring: (theta, Zp, Zr, psiP) => { const g = (((theta - psiP) / (2 * Math.PI / Zp)) % 1 + 1) % 1, fr = (g + .5) % 1; return theta - fr * 2 * Math.PI / Zr; },
+  pair: (theta, Za, Zb, psiA) => { const f = (((theta - psiA) / (2 * Math.PI / Za)) % 1 + 1) % 1; return theta + Math.PI - (1.35 - f) * 2 * Math.PI / Zb; },
+};
+// enerji kablosu: kılıflı kablo + içinde akan ışık darbeleri (yön ve hız ayarlanır). Kablonun içinden aktığı belli olsun diye
+// dış kılıf yarı saydam, iç damar parlayan şerit dokusu taşır.
+function stripeTex(col) {
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 8; const c = cv.getContext('2d');
+  const gr = c.createLinearGradient(0, 0, 256, 0); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(.35, col); gr.addColorStop(.5, '#ffffff'); gr.addColorStop(.65, col); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = '#000'; c.fillRect(0, 0, 256, 8); c.fillStyle = gr; c.fillRect(0, 0, 256, 8);
+  const t = new THREE.CanvasTexture(cv); t.wrapS = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+export function energyCable(curve, r, { color = 0xff7a1a, glow = '#ffd27a', seg = 120, pulses = 6, parent = obj } = {}) {
+  const len = curve.getLength();
+  const core = new THREE.Mesh(new THREE.TubeGeometry(curve, seg, r * .55, 10, false), new THREE.MeshStandardMaterial({ color: 0x2a1406, emissive: 0xffffff, emissiveMap: stripeTex(glow), emissiveIntensity: 0, roughness: .6 }));
+  core.material.emissiveMap.repeat.set(Math.max(1, Math.round(len / .9 * pulses / 6)), 1);
+  const sheath = new THREE.Mesh(new THREE.TubeGeometry(curve, seg, r, 14, false), new THREE.MeshPhysicalMaterial({ color, roughness: .45, metalness: 0, clearcoat: .4, transparent: true, opacity: .55, depthWrite: false }));
+  const g = new THREE.Group(); g.add(core, sheath); parent.add(g);
+  // set(t, yön(+1/-1/0), hız, parlaklık)
+  g.userData.set = (t, dir = 1, speed = .6, k = 1) => { const m = core.material; m.emissiveIntensity = dir === 0 ? 0 : 1.6 * k; m.emissiveMap.offset.x = -t * speed * dir; sheath.material.opacity = .55 + .2 * (dir !== 0 ? k : 0); };
+  g.userData.curve = curve; g.userData.r = r; return g;
+}
+// kablo/hortum çakışma denetimi: eğriler arası en yakın mesafe < r1+r2+pay ise konsola yazar (önizlemede bak)
+export function clashCheck(list, gap = .02) {
+  const S = list.map(([n, c, r]) => [n, c.getSpacedPoints(80), r]); const bad = [];
+  for (let i = 0; i < S.length; i++) for (let j = i + 1; j < S.length; j++) {
+    let d = 1e9; for (const p of S[i][1]) for (const q of S[j][1]) d = Math.min(d, p.distanceTo(q));
+    if (d < S[i][2] + S[j][2] + gap) bad.push(`${S[i][0]} ↔ ${S[j][0]}: ${d.toFixed(3)}`);
+  }
+  console.log(bad.length ? 'ÇAKIŞMA: ' + bad.join(' | ') : 'çakışma yok'); return bad;
+}
