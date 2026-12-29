@@ -121,6 +121,8 @@ Her 3D videodan sonra:
 - `sectionShell([[y0,y1,dışR,delikR,mat,hex?],...], capMat)` → {back, front}: GERÇEK KESİT. Ön yarı (`front`) saydamlaşıp kalkar; arka yarı + iç delik + z=0'daki fırçalanmış kesit yüzleri kalır (Batu'nun kesit referanslarındaki görünüm). `brushedTexture()` kesit yüzü, `noiseTexture()` döküm pürüzü (`bumpMap`).
 - `drawChecklist` maddesi `'✗ '` ile başlarsa kırmızı çarpıyla "YAPMA" maddesi olur (ör. `'✗ DEPOYA BENZİN KOYMA'`).
 - `studioLights`, `enableShadows`, `helicalGear`, `meshPhase`, `energyCable`, `clashCheck`: gerçekçilik paketi (yukarıda).
+- `fluidPipe(eğri, r)`: yarı saydam boru + içinde akan sıvı (çekirdek + parçacık), `set(t, hız, yön, basınç)`; basınç arttıkça sarıdan kırmızıya. Hidrolik, yakıt, yağ, soğutma suyu hatları için.
+- `drawGraph(c, t, x, y, w, h, t0, süre, [[ad, renk, f(t)→0..1]], başlık)`: zamanla akan çizgi grafik (hız/basınç/sinyal).
 - `makeFlow(n, mat, boyut)`: boyut dizi ise kutu, sayı ise küre (yakıt damlası, kar tanesi için küre daha iyi görünüyor).
 - `motor/vo_align.py vo.txt vo.wav`: seslendirmede cümle/ibare başlarını yazdırır (hece + konuşma bölütleri + dinamik programlama). `T` değerlerini buradan al.
 - audio3d: `wind(t0, t1)` soğuk rüzgâr, `crackle(t0, t1)` donma/buz çıtırtısı, `drip(t0)` damla.
@@ -198,6 +200,11 @@ Batu: "Her şeyi daha fazla detaylandır, daha gerçekçi olsun. Kablolar birbir
   - Gövdeyi sectionShell ile x eksenine çevirirken yarıları döndürülmemiş bir gruba koy; döndürülmüş gruba eklenen kaburga/cıvata yanlış yere gider.
   - Ortak malzemeye (alu) setOpacity uygulamak her yerde saydamlaştırır; saydamlaşacak grubu `fadeable` ile klonla.
   - makeCam anahtar zamanı varış zamanıdır; kısa çekimde aynı hedefle ikinci anahtar ekleyip beklet.
+- **ABS (29 Aralık 2026, oto video, 73 sn):**
+  - Blok içi hidrolik devre: kesit yüzüne düzleştirilmiş koyu kanallar + her kanalda ayrı makeFlow; faz fonksiyonu (artar/sabit/düşer/pompa) hangi kanalda akış olduğunu, valf konumlarını ve grafiği birlikte sürer. Tek bir `phase(t)` + `pressure(t)` kaynağından türet; her şey senkron kalır.
+  - Teker iç taraftan (kameraya bakan yüz) kurulunca porya halkası dişli halkayı ve sensörü kapattı; o çekimlerde örten parçaları %20 opaklığa indir (`fadeL`).
+  - Kaliper, jant iç çapına (1,06) çarpmasın diye köprü yarıçapı hesaplandı; balatalar disk yüzeylerinin dışında başlamalı. Ölçüleri yazmadan önce yarıçap/derinlik bütçesini çıkar.
+  - clashCheck uçtan uca bağlanan iki eğriyi (boru → hortum) 0 mesafe raporlar; bu normal.
 - **Kapak:** 3D video da olsa kapak standart şablonda kalır; ortaya `sprite.js` ile şeffaf 3D render konur.
 - **Yazım:** Matkap Reel açıklamasında "Tetiğe" yerine "Teteğe" yazıldı ve API'yle düzeltilemedi. Paylaşmadan önce açıklamayı kelime kelime oku.
 

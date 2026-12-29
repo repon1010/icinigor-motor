@@ -403,3 +403,35 @@ export function clashCheck(list, gap = .02) {
   }
   console.log(bad.length ? 'ÇAKIŞMA: ' + bad.join(' | ') : 'çakışma yok'); return bad;
 }
+// sıvı borusu: yarı saydam boru duvarı + içinde akan sıvı (parçacık + renkli çekirdek). Akışın borudan gittiği görünür.
+// set(t, hız, yön(+1/-1/0), basınç 0..1) — basınç arttıkça sıvı sarıdan kırmızıya döner, çekirdek parlar
+export function fluidPipe(curve, r, { n = 40, wall = 0xc9d2dc, lo = 0xe0a030, hi = 0xff3a20, parent = obj, opaque = false } = {}) {
+  const g = new THREE.Group(); parent.add(g);
+  const wallM = new THREE.MeshPhysicalMaterial({ color: wall, metalness: opaque ? .9 : .1, roughness: opaque ? .25 : .08, transmission: 0, transparent: !opaque, opacity: opaque ? 1 : .32, clearcoat: .8, depthWrite: opaque, side: THREE.DoubleSide });
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 96, r, 14, false), wallM));
+  const coreM = new THREE.MeshStandardMaterial({ color: lo, emissive: lo, emissiveIntensity: .25, transparent: true, opacity: .55, roughness: .2, depthWrite: false });
+  const core = new THREE.Mesh(new THREE.TubeGeometry(curve, 96, r * .62, 10, false), coreM); g.add(core);
+  const pm = new THREE.MeshStandardMaterial({ color: 0xfff0c0, emissive: lo, emissiveIntensity: .8, roughness: .3 });
+  const flow = makeFlow(n, pm, r * .34, g);
+  const cLo = new THREE.Color(lo), cHi = new THREE.Color(hi), tmp = new THREE.Color();
+  g.userData.set = (t, speed = .3, dir = 1, p = .3) => {
+    tmp.copy(cLo).lerp(cHi, Math.min(1, p)); coreM.color.copy(tmp); coreM.emissive.copy(tmp); coreM.emissiveIntensity = .2 + .9 * p; pm.emissive.copy(tmp);
+    flow(t, (i, u) => curve.getPointAt(dir >= 0 ? u : 1 - u).add(V(Math.sin(i * 2.1) * r * .25, Math.cos(i * 1.7) * r * .25, Math.sin(i * 3.3) * r * .25)), dir === 0 ? .0 : speed, dir === 0 ? Math.round(n * .5) : n);
+  };
+  g.userData.curve = curve; g.userData.r = r; return g;
+}
+// zaman grafiği (kaplama): [ad, renk, fonksiyon(t)->0..1] çizgileri, t0..t'ye kadar akan
+export function drawGraph(c, t, x, y, w, h, t0, span, series, title, a = 1) {
+  if (a < .01) return; c.globalAlpha = a;
+  c.fillStyle = 'rgba(8,16,14,.92)'; c.fillRect(x, y, w, h); c.strokeStyle = '#e8f2ee'; c.lineWidth = 3; c.strokeRect(x, y, w, h);
+  c.font = `bold 22px ${FONT}`; c.fillStyle = '#9fb3ad'; c.fillText(title, x + 14, y + 30);
+  const px = x + 14, py = y + 44, pw = w - 28, ph = h - 92;
+  c.fillStyle = 'rgba(232,242,238,.12)'; for (let i = 0; i <= 4; i++) c.fillRect(px, py + ph * i / 4, pw, 1);
+  const t1 = Math.min(t, t0 + span), N = 160;
+  series.forEach(([nm, col, f], si) => {
+    c.strokeStyle = col; c.lineWidth = 3.5; c.beginPath();
+    for (let i = 0; i <= N; i++) { const tt = t0 + (t1 - t0) * i / N, v = Math.max(0, Math.min(1, f(tt))); const X = px + pw * (tt - t0) / span, Y = py + ph * (1 - v); i ? c.lineTo(X, Y) : c.moveTo(X, Y); }
+    c.stroke(); c.fillStyle = col; c.font = `bold 20px ${FONT}`; c.fillText(nm, px + si * (pw / series.length), y + h - 16);
+  });
+  c.globalAlpha = 1;
+}
