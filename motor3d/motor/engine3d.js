@@ -435,3 +435,11 @@ export function drawGraph(c, t, x, y, w, h, t0, span, series, title, a = 1) {
   });
   c.globalAlpha = 1;
 }
+
+// ---------- inceleme çekimi: parçayı montajdan çıkarıp yüzünü kameraya çevirir (debriyaj diski, 30 Aralık)
+// part: part() grubu, c: parçanın montajdaki merkezi (yerel), target: dışarıdaki merkez, k: 0..1, rotY: dönüş (eksen +x ise -1.25 ≈ yüz kameraya)
+export function pullOut(part, c, target, k, rotY = -1.25) {
+  const th = rotY * k; part.rotation.y = th;
+  const rc = V(c.x * Math.cos(th) + c.z * Math.sin(th), c.y, -c.x * Math.sin(th) + c.z * Math.cos(th));
+  part.position.add(c.clone().sub(rc)).add(target.clone().sub(c).multiplyScalar(k));
+}

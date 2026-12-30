@@ -123,6 +123,7 @@ Her 3D videodan sonra:
 - `studioLights`, `enableShadows`, `helicalGear`, `meshPhase`, `energyCable`, `clashCheck`: gerçekçilik paketi (yukarıda).
 - `fluidPipe(eğri, r)`: yarı saydam boru + içinde akan sıvı (çekirdek + parçacık), `set(t, hız, yön, basınç)`; basınç arttıkça sarıdan kırmızıya. Hidrolik, yakıt, yağ, soğutma suyu hatları için.
 - `drawGraph(c, t, x, y, w, h, t0, süre, [[ad, renk, f(t)→0..1]], başlık)`: zamanla akan çizgi grafik (hız/basınç/sinyal).
+- `pullOut(part, merkez, hedef, k, rotY)`: inceleme çekimi. Parça montajdan çıkıp yüzünü kameraya çevirir (sandviç içindeki disk, balata, conta gibi yüzü görünmeyen parçalar). k'yı `seg` ile bölüm başında 0→1, sonunda 1→0 yap.
 - `makeFlow(n, mat, boyut)`: boyut dizi ise kutu, sayı ise küre (yakıt damlası, kar tanesi için küre daha iyi görünüyor).
 - `motor/vo_align.py vo.txt vo.wav`: seslendirmede cümle/ibare başlarını yazdırır (hece + konuşma bölütleri + dinamik programlama). `T` değerlerini buradan al.
 - audio3d: `wind(t0, t1)` soğuk rüzgâr, `crackle(t0, t1)` donma/buz çıtırtısı, `drip(t0)` damla.
@@ -205,6 +206,13 @@ Batu: "Her şeyi daha fazla detaylandır, daha gerçekçi olsun. Kablolar birbir
   - Teker iç taraftan (kameraya bakan yüz) kurulunca porya halkası dişli halkayı ve sensörü kapattı; o çekimlerde örten parçaları %20 opaklığa indir (`fadeL`).
   - Kaliper, jant iç çapına (1,06) çarpmasın diye köprü yarıçapı hesaplandı; balatalar disk yüzeylerinin dışında başlamalı. Ölçüleri yazmadan önce yarıçap/derinlik bütçesini çıkar.
   - clashCheck uçtan uca bağlanan iki eğriyi (boru → hortum) 0 mesafe raporlar; bu normal.
+- **Debriyaj (30 Aralık 2026, oto video, 72 sn):**
+  - Disk, volan ile baskı plakası arasında sıkıştığı için kesitte bile yüzü (balata, perçinler) görünmedi. Aşınma ve yağ bölümünde diski montajdan çıkarıp kameraya çevirmek (`pullOut`) çözdü; yağ bölümünde araya geniş keçe çekimi girdiği için disk bir kez içeri girip tekrar çıkıyor.
+  - Keçe çekiminde motor bloğunu -x'e 0,7 kaydırmak (mini patlatma) krank keçesini ve oradan damlayan yağı görünür yaptı. Koyu yağ rengi koyu zeminde kayboldu; amber (0x9a6410 + hafif emissive) okunuyor.
+  - Isı rengini (emissive) bütün kayma anlarında tam verince 1. ve 2. sebep de "ısı" gibi göründü. Isıyı yalnızca kanca ve ısı bölümünde tam ver, diğerlerinde %18'e düşür; her sebebin kendi görsel imzası olsun (incelme+perçin, koyulaşma+damla, kızarma+duman+mavi yay, yarım basılı rulman).
+  - Balata aşınması: balata grubunu x'te ölçekle ve iç yüzü sabit tutacak şekilde kaydır (pos = iç_yüz·(1−s)); perçin başları balata yüzünün hemen altında olsun ki incelince ortaya çıksın.
+  - Patlatmada hidrolik boru uçları ayrıldı; boruyu bağlı olduğu parçalarla aynı x kadar kaydır.
+  - Kapakta tek parça (disk) için `spriteHide`'da diğer tüm parçaları gizle ve diski z=0'a çek; sprite kamerası (.32,.3,1) yönünden bakar.
 - **Kapak:** 3D video da olsa kapak standart şablonda kalır; ortaya `sprite.js` ile şeffaf 3D render konur.
 - **Yazım:** Matkap Reel açıklamasında "Tetiğe" yerine "Teteğe" yazıldı ve API'yle düzeltilemedi. Paylaşmadan önce açıklamayı kelime kelime oku.
 

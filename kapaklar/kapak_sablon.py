@@ -173,6 +173,8 @@ def subject(im, key):
         LS.thermo(dd, 610, 300, 200, 30)
     elif key == 'matkap3d':
         paste_sprite(im, '/home/claude/kapak/matkap3d_sprite.png', CX, CY - 5, 590)
+    elif key == 'debriyaj3d':
+        paste_sprite(im, '/home/claude/kapak/debriyaj3d_sprite.png', CX, CY - 15, 440)
     elif key == 'abs3d':
         paste_sprite(im, '/home/claude/kapak/abs3d_sprite.png', CX, CY - 15, 430)
     elif key == 'hibrit3d':
